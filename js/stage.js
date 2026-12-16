@@ -70,13 +70,30 @@ async function renderViewer(){
   if (i < 0){ showView('pages'); return; }
   const p = App.pages[i], st = $('vwStage'), cv = $('vwCv');
   $('vwTitle').textContent = 'หน้า ' + (i + 1) + ' / ' + App.pages.length;
-  $('vwPrev').hidden = i === 0;
-  $('vwNext').hidden = i === App.pages.length - 1;
+  $('vwPrev').disabled = i === 0;
+  $('vwNext').disabled = i === App.pages.length - 1;
+  renderStrip(i);
   $('vwBar').querySelector('[data-vw="edit"]').disabled = p.kind !== 'img';
   const tok = ++_vwTok;
   try {
     await drawPageInto(cv, p, st.clientWidth - 24, st.clientHeight - 24, tok, () => _vwTok);
   } catch(e){ console.error('viewer', e); toast('เปิดหน้านี้ไม่สำเร็จ', 3000); }
+}
+/* แถบภาพย่อใต้ตัวดู — กระโดดไปหน้าไหนก็ได้ · สร้างใหม่เมื่อจำนวนหน้าเปลี่ยน ไม่งั้นแค่ย้ายตัวเลือก */
+function renderStrip(cur){
+  const box = $('vwStrip');
+  const sig = App.pages.map(p => p.id + (p.thumb ? p.thumb.length : 0)).join();
+  if (box._sig !== sig){
+    box._sig = sig;
+    box.innerHTML = App.pages.map((p, i) =>
+      '<button class="vs" role="tab" data-i="' + i + '" aria-label="หน้า ' + (i + 1) + '"><img alt="" src="' + (p.thumb || '') + '"></button>').join('');
+  }
+  box.querySelectorAll('.vs').forEach((b, i) => {
+    b.classList.toggle('on', i === cur);
+    b.setAttribute('aria-selected', i === cur ? 'true' : 'false');
+  });
+  const on = box.querySelector('.vs.on');
+  if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
 }
 function vwStep(d){
   const i = App.pages.findIndex(p => p.id === App.vw), j = i + d;
@@ -105,13 +122,15 @@ function wireStage(){
   ['redactPick', 'export'].forEach(mountPreview);
 
   /* โหมดเลือก */
-  $('btnAdd').onclick = () => {
+  const openAdd = () => {
     $('nfTitle').textContent = 'เพิ่มหน้าเอกสาร';
     $('nfWhat').textContent = 'เลือกไฟล์ที่จะเพิ่มเข้ามา';
     const nf = $('needFiles');
     ['pdf', 'hist', 'lib'].forEach(k => { nf.querySelector('[data-nf="' + k + '"]').style.display = ''; });
     nf.classList.add('on');
   };
+  $('btnAdd').onclick = openAdd;
+  $('btnAddEmpty').onclick = openAdd;
   $('btnSelMode').onclick = () => setSelMode(!App.selMode);
   $('btnDockExport').onclick = () => {
     if (!App.pages.length) return;
@@ -122,11 +141,17 @@ function wireStage(){
   };
 
   /* ตัวดู */
+  $('vwStrip').addEventListener('click', e => {
+    const b = e.target.closest('.vs');
+    if (!b) return;
+    App.vw = App.pages[+b.dataset.i].id;
+    renderViewer();
+  });
   $('vwPrev').onclick = () => vwStep(-1);
   $('vwNext').onclick = () => vwStep(1);
   let sx = null;
   const stg = $('vwStage');
-  stg.addEventListener('pointerdown', e => { sx = e.target.closest('.vw-nav') ? null : e.clientX; });
+  stg.addEventListener('pointerdown', e => { sx = e.clientX; });
   stg.addEventListener('pointerup', e => {
     if (sx === null) return;
     const dx = e.clientX - sx; sx = null;
@@ -135,7 +160,7 @@ function wireStage(){
   stg.addEventListener('pointercancel', () => { sx = null; });
   window.addEventListener('resize', () => { if (App.view === 'viewer') renderViewer(); });
 
-  $('vwBar').addEventListener('click', async e => {
+  $('view-viewer').addEventListener('click', async e => {
     const b = e.target.closest('[data-vw]');
     if (!b || b.disabled) return;
     const id = App.vw, k = b.dataset.vw;

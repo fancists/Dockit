@@ -139,7 +139,8 @@
       <div class="empty" id="emptyHint">
         <div class="empty-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg></div>
         <p class="empty-t">ยังไม่มีเอกสาร</p>
-        <p class="empty-s">กด “เพิ่มหน้า” เพื่อถ่ายรูป เลือกรูปในเครื่อง หรือเปิดไฟล์ PDF</p>
+        <p class="empty-s">ถ่ายรูป เลือกรูปในเครื่อง หรือเปิดไฟล์ PDF</p>
+        <button class="btn primary empty-cta" id="btnAddEmpty"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg>เพิ่มหน้า</button>
       </div>
     </div>
     <!-- แถบล่างติดขอบ: ปกติ = ปุ่มส่งออกปุ่มเดียว · โหมดเลือก = คำสั่งของหน้าที่เลือก
@@ -150,16 +151,15 @@
       </div>
       <div class="dock-sel" id="dockSel" hidden>
         <div class="sel-label" id="selLabel"></div>
-        <div class="chips tight dock-row" id="selActions">
+        <!-- แถวเดียวเลื่อนข้างได้ (เดิม 2 แถว สูง 145px กินจอเล็ก) · จำนวนที่เลือกอยู่ที่หัวหน้า -->
+        <div class="chips tight dock-row" id="selTools">
           <button class="chip-btn" id="btnEdit" title="แต่งภาพได้ทีละหน้าที่เป็นรูป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
           <button class="chip-btn" id="btnRot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
-          <button class="chip-btn danger" id="btnDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
-        </div>
-        <div class="chips tight dock-row" id="selTools">
           <button class="chip-btn" data-selgo="wm"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>ลายน้ำ</button>
           <button class="chip-btn" data-selgo="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
           <button class="chip-btn" data-selgo="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
           <button class="chip-btn" data-selgo="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
+          <button class="chip-btn danger" id="btnDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
         </div>
       </div>
     </div>
@@ -170,12 +170,14 @@
     <div class="flow-head">
       <button class="back" aria-label="ย้อนกลับ" data-back="pages"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2 id="vwTitle">หน้า</h2>
+      <button class="chip-btn round" id="vwPrev" aria-label="หน้าก่อนหน้า"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="chip-btn round" id="vwNext" aria-label="หน้าถัดไป"><svg class="ic" viewBox="0 0 24 24" style="transform:scaleX(-1)"><use href="#i-left"/></svg></button>
+      <button class="chip-btn round danger" data-vw="del" aria-label="ลบหน้านี้"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg></button>
     </div>
     <div class="vw-stage" id="vwStage">
       <canvas id="vwCv" aria-label="หน้าเอกสาร"></canvas>
-      <button class="vw-nav prev" id="vwPrev" aria-label="หน้าก่อนหน้า"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
-      <button class="vw-nav next" id="vwNext" aria-label="หน้าถัดไป"><svg class="ic" viewBox="0 0 24 24" style="transform:scaleX(-1)"><use href="#i-left"/></svg></button>
     </div>
+    <div class="vw-strip" id="vwStrip" role="tablist" aria-label="เลือกหน้า"></div>
     <div class="vw-bar" id="vwBar">
       <button class="chip-btn" data-vw="edit"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
       <button class="chip-btn" data-vw="rot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
@@ -183,7 +185,6 @@
       <button class="chip-btn" data-vw="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
       <button class="chip-btn" data-vw="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
       <button class="chip-btn" data-vw="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
-      <button class="chip-btn danger" data-vw="del"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
     </div>
   </section>
 

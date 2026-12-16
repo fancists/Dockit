@@ -168,7 +168,7 @@ body.flow #tabs{display:none}
 .chips.tight .chip-btn .ic{width:14px;height:14px}
 
 /* ---------- page grid ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
 .card{
   position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
   overflow:hidden;aspect-ratio:3/4;cursor:pointer;transition:transform var(--tap);
@@ -507,11 +507,6 @@ input[type=range]{height:32px;margin:0}
 #view-viewer{background:var(--bg)}
 .vw-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-y}
 .vw-stage canvas{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 14px rgba(0,0,0,.08)}
-.vw-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
-  background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
-.vw-nav.prev{left:6px}.vw-nav.next{right:6px}
-.vw-nav[hidden]{display:none}
-.vw-nav .ic{width:18px;height:18px}
 .vw-bar{flex-shrink:0;display:flex;gap:6px;overflow-x:auto;padding:10px 16px calc(12px + var(--safeb));background:var(--surface);border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
 .vw-bar .chip-btn{flex-shrink:0;padding:8px 12px 8px 10px;font-size:12.5px}
 
@@ -522,3 +517,22 @@ input[type=range]{height:32px;margin:0}
 .pg-bar .chip-btn{white-space:nowrap;flex-shrink:0}
 .pg-bar.selmode #btnAdd{display:none}      /* โหมดเลือก: ซ่อน "เพิ่มหน้า" ให้แถวเดียวพอดีจอ 390px */
 .vw-bar{flex-wrap:wrap;justify-content:center;overflow:visible}   /* 7 ปุ่ม ลง 2 แถว เห็นครบ ไม่ต้องเลื่อนหาปุ่มที่ซ่อน */
+
+/* ---------- รอบแก้ผลรีวิว ---------- */
+.pg-bar[hidden]{display:none}
+.empty-cta{margin-top:18px;min-width:200px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.empty-cta .ic{width:18px;height:18px}
+.card:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+/* แถวคำสั่งในแถบล่าง: เลื่อนข้างได้ · ขอบขวาจางเป็นใบ้ว่ายังมีปุ่มต่อ */
+.dock-sel .dock-row{margin:0;padding:2px 24px 2px 0;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.dock-sel .sel-label{margin:2px 0 4px;text-align:center;padding:6px 0}
+/* ตัวดู: ปุ่มหน้าก่อน/ถัดไป/ลบ อยู่ที่หัว ไม่ทับหน้าเอกสาร · แถบภาพย่อใต้ภาพ */
+#view-viewer .flow-head{gap:8px}
+#view-viewer .flow-head .chip-btn.round:disabled{opacity:.3}
+.vw-strip{flex-shrink:0;display:flex;gap:8px;overflow-x:auto;padding:8px 16px;background:var(--bg);-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.vs{flex:0 0 auto;width:44px;height:58px;padding:0;border:2px solid var(--line);border-radius:var(--r-s);background:#fff;overflow:hidden;cursor:pointer;opacity:.75}
+.vs img{width:100%;height:100%;object-fit:contain;display:block}
+.vs.on{border-color:var(--accent);opacity:1;box-shadow:0 0 0 1px var(--accent)}
+.vs:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+.chips.tight .chip-btn,.dock-row .chip-btn{min-width:44px;justify-content:center}   /* "ลบ" สั้น กว้างไม่ถึง 44px */

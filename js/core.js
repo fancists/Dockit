@@ -23,7 +23,7 @@ const App = {
 };
 
 const MAXDIM = 3200;   // downscale imported photos (memory guard on phones)
-const THUMB = 260;
+const THUMB = 420;     // ภาพย่อในตะแกรง — ต้องพอกับการ์ดกว้าง ~110–150px × DPR 2–3 ไม่งั้นเบลอ
 
 /* ---------- tiny helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -106,9 +106,10 @@ function updateHeader(){
   $('btnSelMode').hidden = !n;
   $('btnSelAll').hidden = !sm; $('btnSelNone').hidden = !sm;
   $('pgBar').classList.toggle('selmode', sm);
-  $('selActions').style.display = s ? '' : 'none';
-  $('selTools').style.display = s ? '' : 'none';
-  $('selLabel').textContent = s ? 'เลือกไว้ ' + s + ' หน้า — ทำอะไรต่อ?' : 'แตะหน้าที่ต้องการเลือก';
+  $('selTools').style.display = s ? '' : 'none';      // เลือกแล้ว = แถวคำสั่ง · ยังไม่เลือก = แค่ข้อความบอกให้แตะ (จำนวนที่เลือกอยู่ที่หัวหน้า)
+  $('selLabel').style.display = s ? 'none' : '';
+  $('selLabel').textContent = 'แตะหน้าที่ต้องการเลือก';
+  $('pgBar').hidden = !n;
   const one = s === 1 ? App.pages.find(p => App.sel.has(p.id)) : null;
   $('btnEdit').disabled = !(one && one.kind === 'img');
 }
@@ -456,6 +457,10 @@ function renderGrid(){
     const d = document.createElement('div');
     d.className = 'card' + (App.selMode && App.sel.has(p.id) ? ' sel' : '');
     d.dataset.id = p.id;
+    d.tabIndex = 0;
+    d.setAttribute('role', App.selMode ? 'checkbox' : 'button');
+    if (App.selMode) d.setAttribute('aria-checked', App.sel.has(p.id) ? 'true' : 'false');
+    d.setAttribute('aria-label', 'หน้า ' + (i + 1) + (p.kind === 'img' ? ' รูป' : ' PDF') + (App.selMode ? '' : ' — เปิดดู'));
     const mk = n => '<b><svg class="ic" viewBox="0 0 24 24"><use href="#i-' + n + '"/></svg></b>';
     const marks = [];
     if (p.overlays.some(o => o.kind === 'wm')) marks.push(mk('drop'));
@@ -477,7 +482,7 @@ function renderGrid(){
 function toggleSel(id){
   if (App.sel.has(id)) App.sel.delete(id); else App.sel.add(id);
   const card = document.querySelector('.card[data-id="' + id + '"]');
-  if (card) card.classList.toggle('sel', App.sel.has(id));
+  if (card){ card.classList.toggle('sel', App.sel.has(id)); card.setAttribute('aria-checked', App.sel.has(id) ? 'true' : 'false'); }
   updateHeader();
 }
 function selectedPages(){
@@ -589,6 +594,13 @@ function attachGridGestures(){
     }
     _g = null;
   };
+  g.addEventListener('keydown', e => {                      // คีย์บอร์ด/โปรแกรมอ่านหน้าจอ: Enter/Space = แตะ
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.card');
+    if (!card) return;
+    e.preventDefault();
+    if (App.selMode) toggleSel(card.dataset.id); else openViewer(card.dataset.id);
+  });
   g.addEventListener('pointerup', end);
   g.addEventListener('pointercancel', () => { _lastTap = null; if (_g){ clearTimeout(_g.t); _g.card.classList.remove('drag'); _g = null; } });
 
