@@ -336,14 +336,19 @@ async function drawScan(){
     img = mkCanvas(Scan.bm.width, Scan.bm.height);
     img.getContext('2d').drawImage(Scan.bm, 0, 0);
   } else {
-    img = await buildImageCanvas(p, 1100);
+    img = await buildImageCanvas(p, 1400);
   }
   const s = Math.min(maxW / img.width, maxH / img.height, 1);
-  cv.width = Math.round(img.width * s);
-  cv.height = Math.round(img.height * s);
-  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-  cv.style.width = cv.width + 'px';
-  cv.style.height = cv.height + 'px';
+  const cssW = Math.round(img.width * s), cssH = Math.round(img.height * s);
+  // แคนวาสต้องมีพิกเซลเท่าจอจริง (× DPR) ไม่งั้นบน iPhone 3x พรีวิวเบลอ (ดู MEMORY: fitCanvas)
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(cssW * dpr);
+  cv.height = Math.round(cssH * dpr);
+  cv.style.width = cssW + 'px';
+  cv.style.height = cssH + 'px';
+  const cx = cv.getContext('2d');
+  cx.imageSmoothingQuality = 'high';
+  cx.drawImage(img, 0, 0, cv.width, cv.height);
   drawCropOverlay();
 }
 
@@ -353,12 +358,13 @@ function drawCropOverlay(){
   if (!Scan.cropOn){ svg.innerHTML = ''; return; }
   const c = Scan.corners || [[.06, .06], [.94, .06], [.94, .94], [.06, .94]];
   Scan.corners = c;
-  svg.setAttribute('viewBox', '0 0 ' + cv.width + ' ' + cv.height);
-  svg.setAttribute('width', cv.width); svg.setAttribute('height', cv.height);
-  const pts = c.map(([x, y]) => (x * cv.width) + ',' + (y * cv.height)).join(' ');
+  const W = parseFloat(cv.style.width) || cv.width, H = parseFloat(cv.style.height) || cv.height;   // ขนาด CSS ไม่ใช่พิกเซลแคนวาส
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const pts = c.map(([x, y]) => (x * W) + ',' + (y * H)).join(' ');
   let html = '<polygon points="' + pts + '"></polygon>';
   c.forEach(([x, y], i) => {
-    html += '<circle data-i="' + i + '" cx="' + (x * cv.width) + '" cy="' + (y * cv.height) + '" r="13"></circle>';
+    html += '<circle data-i="' + i + '" cx="' + (x * W) + '" cy="' + (y * H) + '" r="13"></circle>';
   });
   svg.innerHTML = html;
 }

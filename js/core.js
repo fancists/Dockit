@@ -291,7 +291,7 @@ async function addImageFiles(files, quiet){
         const p = {
           id: uid(), kind: 'img', name: f.name || 'รูป', rotate: 0, overlays: [],
           img: { blob, w: cv.width, h: cv.height,
-                 enh: { mode: 'mag', bright: 0, contrast: 0 }, crop: null },
+                 enh: { mode: 'orig', bright: 0, contrast: 0 }, crop: null },
           thumb: null
         };
         App.pages.push(p);
