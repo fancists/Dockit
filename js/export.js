@@ -4,7 +4,7 @@
    mirroring the normalized geometry used by the canvas preview.
    ============================================================ */
 
-const Ex = { size: 'a4', qual: 0.85, maxPx: 1700, font: null,
+const Ex = { size: 'a4', qual: 0.85, maxPx: 2400, font: null,
              pageNo: false, noPos: 'bc', noFmt: 'full', header: '' };
 const A4 = { w: 595.28, h: 841.89 };
 
