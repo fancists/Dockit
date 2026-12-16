@@ -185,7 +185,7 @@ async function libImport(files){
   let n = 0;
   try {
     for (const f of files){ await libAddItem(Lib.folderId, f); n++; await nextFrame(); }
-  } catch(e){ console.error(e); toast('เก็บไม่สำเร็จ: ' + e.message, 3500); }
+  } catch(e){ console.error(e); toast('เก็บเข้าคลังไม่สำเร็จ ลองใหม่อีกครั้ง', 3500); }
   busy(false);
   await renderLibItems();
   if (n) toast('เก็บเข้าคลังแล้ว ' + n + ' ไฟล์');
@@ -274,7 +274,7 @@ function wireLibrary(){
       if (n && n.trim()){ await libRenameItem(id, n); await renderLibItems(); }
     } else if (k === 'del'){
       if (!confirm('ลบ "' + Lib.actName + '" ออกจากคลัง?')) return;
-      await libDeleteItem(id); await renderLibItems(); toast('ลบแล้ว');
+      const delName = Lib.actName; await libDeleteItem(id); await renderLibItems(); toast('ลบ “' + delName + '” ออกจากคลังแล้ว');
     }
   });
 }

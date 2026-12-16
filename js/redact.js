@@ -9,7 +9,7 @@ const Redact = { list: [], idx: 0, sel: null };
 
 async function startRedact(){
   const list = scopePages(segScope('rdScopeSeg'));
-  if (!list.length){ toast('เลือกหน้าที่จะปกปิดก่อน'); return; }
+  if (!list.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน หรือสลับเป็น “ทุกหน้า”', 3000); return; }
   Redact.list = list; Redact.idx = 0; Redact.sel = null;
   showView('redact');
   await drawRedact();
@@ -130,7 +130,7 @@ async function redactFlatten(){
     await refreshThumb(p);
   } catch(e){
     console.error(e); busy(false); renderGrid();
-    toast('แปลงหน้าเป็นรูปไม่สำเร็จ: ' + e.message, 3500);
+    toast('แปลงหน้าเป็นรูปไม่สำเร็จ ลองใหม่อีกครั้ง หรือเลือกทีละหน้า', 3500);
     return;
   }
   busy(false);
@@ -148,7 +148,7 @@ async function redactDone(){
     }
   } catch(e){
     console.error(e); busy(false); renderGrid();
-    toast('อัปเดตไม่สำเร็จ: ' + e.message, 3500);
+    toast('อัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง', 3500);
     return;
   }
   busy(false);

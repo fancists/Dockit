@@ -345,7 +345,7 @@ async function idMakePdf(){
       sub: 'บัตรขนาดเท่าของจริงบนกระดาษ ' + p.label + ' — สั่งพิมพ์แบบ “ขนาดจริง 100%”',
       continueTo: 'wm'
     });
-  } catch(e){ console.error(e); toast('สร้างไฟล์ไม่สำเร็จ: ' + e.message, 4000); }
+  } catch(e){ console.error(e); toast('สร้างไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง ถ้ายังไม่ได้ให้ใช้รูปที่เล็กลง', 4000); }
   busy(false);
 }
 
@@ -412,10 +412,10 @@ function wireIdCrop(){
 
 function idCropAuto(){
   const c = cardCorners(IdCard[IdCrop.side].src);
-  if (!c){ toast('หาขอบไม่เจอ ลากมุมเอาเองได้เลย'); return; }
+  if (!c){ toast('หาขอบเอกสารไม่เจอ ลากมุมเองได้เลย'); return; }
   IdCrop.corners = c;
   drawIdCrop();
-  toast('หาขอบให้แล้ว ปรับต่อได้');
+  toast('ตัดขอบให้แล้ว ลากมุมปรับเพิ่มได้');
 }
 function idCropFull(){
   IdCrop.corners = [[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]];
@@ -430,7 +430,7 @@ async function idCropDone(){
     c.auto = false;
   } catch(e){
     console.error(e); busy(false);
-    toast('ดัดภาพไม่สำเร็จ: ' + e.message, 3500);
+    toast('ดัดภาพไม่สำเร็จ ลองลากมุมใหม่อีกครั้ง', 3500);
     return;
   }
   busy(false);

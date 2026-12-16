@@ -91,9 +91,14 @@ function updateHeader(){
   $('homeSub').textContent = n === 0 ? 'ยังไม่มีเอกสาร'
     : n + ' หน้า · ' + files + ' ไฟล์';
   // แถวคำสั่งโผล่เฉพาะตอนเลือกหน้าไว้ (บอกจำนวนไปด้วย) — ไม่โชว์ปุ่มค้างไว้ให้สงสัยว่าใช้กับอะไร
+  // แผงมีความสูงคงที่ (CSS) — ตอนยังไม่เลือกโชว์คำใบ้ท่าทางแทนแถวปุ่ม ตะแกรงจึงไม่ขยับตอนแตะ
+  $('selPanel').style.display = n ? '' : 'none';
+  $('selHint').style.display = (n && !s) ? '' : 'none';
   $('selActions').style.display = s ? '' : 'none';
   $('selTools').style.display = s ? '' : 'none';
   $('selLabel').textContent = 'เลือกไว้ ' + s + ' หน้า';
+  const one = s === 1 ? App.pages.find(p => App.sel.has(p.id)) : null;
+  $('btnEdit').disabled = !(one && one.kind === 'img');
 }
 
 /* หน้าแรก: รายการหน้าล่าสุด (แถวแบบ design draft) */
@@ -270,7 +275,7 @@ async function addImageFiles(files, quiet){
       if (bad.length) toast('นำเข้าไม่ได้: ' + bad.join(', '), 3500);
       else toast('เพิ่มแล้ว ' + files.length + ' รูป');
     }
-  } catch(e){ console.error(e); toast('นำเข้ารูปไม่สำเร็จ: ' + e.message, 3500); }
+  } catch(e){ console.error(e); toast('นำเข้ารูปไม่สำเร็จ ลองเลือกรูปใหม่อีกครั้ง', 3500); }
   finally { busy(false); }
   return bad;
 }
@@ -310,7 +315,7 @@ async function addPdfFiles(files, quiet){
       if (bad.length) toast('อ่านไม่ได้: ' + bad.join(', '), 3500);
       else toast('เพิ่ม PDF แล้ว');
     }
-  } catch(e){ console.error(e); toast('อ่าน PDF ไม่สำเร็จ: ' + e.message, 3500); }
+  } catch(e){ console.error(e); toast('อ่าน PDF ไม่สำเร็จ ไฟล์อาจเสียหรือมีรหัสผ่าน ลองไฟล์อื่น', 3500); }
   finally { busy(false); }
   return bad;
 }
@@ -493,8 +498,12 @@ function wirePickers(){
   });
 }
 
-/* ---------- gestures: tap = select, long-press = drag reorder, ✎ = edit ---------- */
+/* ---------- gestures: tap = select, double-tap / ปุ่ม "แต่งภาพ" = edit, long-press = drag reorder ----------
+   แตะสองครั้งจับเองจากเวลา+การ์ดใบเดิม (ไม่พึ่ง e.detail/dblclick: pointerup ไม่ได้ค่า detail=2
+   และ dblclick บนมือถือไม่ยิงเสมอไป — เดิมเลยเปิดแต่งภาพไม่ติด หรือยิงซ้ำสองทาง) */
 let _g = null;
+let _lastTap = null;          // { id, t } ของแตะเลือกครั้งล่าสุด
+const DBL_MS = 350;
 function attachGridGestures(){
   const g = $('grid');
   if (g._wired) return;
@@ -527,6 +536,7 @@ function attachGridGestures(){
     if (!_g) return;
     clearTimeout(_g.t);
     if (_g.drag){
+      _lastTap = null;
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const over = el && el.closest ? el.closest('.card') : null;
       if (over && over !== _g.card) movePage(_g.id, over.dataset.id);
@@ -535,20 +545,22 @@ function attachGridGestures(){
       renderGrid();
     } else if (!_g.moved){
       const p = App.pages.find(x => x.id === _g.id);
-      if (p && p.kind === 'img' && e.detail === 2) openScan(p.id);
-      else toggleSel(_g.id);
+      const now = Date.now();
+      if (_lastTap && _lastTap.id === _g.id && now - _lastTap.t < DBL_MS){
+        _lastTap = null;
+        toggleSel(_g.id);      // แตะแรกสลับการเลือกไปแล้ว — สลับกลับ ให้การเลือกเหมือนก่อนแตะสองครั้ง
+        if (p && p.kind === 'img') openScan(p.id);
+        else toast('แต่งภาพได้เฉพาะหน้าที่เป็นรูป หน้าจาก PDF แต่งไม่ได้', 2500);
+      } else {
+        _lastTap = { id: _g.id, t: now };
+        toggleSel(_g.id);
+      }
     }
     _g = null;
   };
   g.addEventListener('pointerup', end);
-  g.addEventListener('pointercancel', () => { if (_g){ clearTimeout(_g.t); _g.card.classList.remove('drag'); _g = null; } });
+  g.addEventListener('pointercancel', () => { _lastTap = null; if (_g){ clearTimeout(_g.t); _g.card.classList.remove('drag'); _g = null; } });
 
-  g.addEventListener('dblclick', e => {
-    const card = e.target.closest('.card');
-    if (!card) return;
-    const p = App.pages.find(x => x.id === card.dataset.id);
-    if (p && p.kind === 'img') openScan(p.id);
-  });
 }
 
 function movePage(fromId, toId){
@@ -562,7 +574,7 @@ function movePage(fromId, toId){
 /* ---------- page ops ---------- */
 async function rotateSelected(){
   const list = selectedPages();
-  if (!list.length){ toast('เลือกหน้าก่อน'); return; }
+  if (!list.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน', 3000); return; }
   busy(true, 'กำลังหมุน…');
   for (const p of list){
     p.rotate = (p.rotate + 90) % 360;
@@ -585,7 +597,7 @@ function rotateThumb(dataUrl, deg){
 }
 function deleteSelected(){
   const n = App.sel.size;
-  if (!n){ toast('เลือกหน้าก่อน'); return; }
+  if (!n){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน', 3000); return; }
   if (!confirm('ลบ ' + n + ' หน้าที่เลือก?')) return;
   App.pages = App.pages.filter(p => !App.sel.has(p.id));
   App.sel.clear();

@@ -94,7 +94,7 @@
 
       <div class="sec sec-row">
         <span>หน้าล่าสุด</span>
-        <button class="lnk" id="lnkAllPages">ดูทั้งหมด</button>
+        <button class="lnk" id="lnkAllPages">ดูหน้าทั้งหมด</button>
       </div>
       <div class="list" id="recentList"></div>
       <p class="hint" id="recentHint">ยังไม่มีหน้าเอกสาร — เริ่มที่ “สแกนเอกสาร” หรือ “รวมไฟล์ PDF”</p>
@@ -107,7 +107,7 @@
 
       <div class="sec sec-row">
         <span>ไฟล์ที่เคยสร้าง</span>
-        <button class="lnk" id="lnkHistory">ดูทั้งหมด</button>
+        <button class="lnk" id="lnkHistory">ดูไฟล์ที่เคยสร้าง</button>
       </div>
       <p class="hint" style="margin-top:0">ไฟล์ทุกอันที่กด “สร้างไฟล์/ส่งออก” เสร็จ จะถูกเก็บไว้ให้โหลดซ้ำได้ที่นี่</p>
     </div>
@@ -131,11 +131,16 @@
 
       <div class="chips" id="selBar" style="margin-bottom:10px">
         <button class="chip-btn quiet" id="btnSelAll"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg>เลือกหมด</button>
-        <button class="chip-btn quiet" id="btnSelNone"><svg class="ic" viewBox="0 0 24 24"><use href="#i-square"/></svg>ล้าง</button>
+        <button class="chip-btn quiet" id="btnSelNone"><svg class="ic" viewBox="0 0 24 24"><use href="#i-square"/></svg>ล้างการเลือก</button>
       </div>
       <!-- แถวคำสั่ง โผล่เฉพาะตอนเลือกหน้าไว้ — ชัดกว่าโชว์ปุ่มเทาค้างไว้ และไม่ตกบรรทัดบนจอแคบ -->
+      <!-- แผงของหน้าที่เลือก: สูงคงที่เสมอ (.sel-panel min-height) — ตอนยังไม่เลือกใช้พื้นที่เดียวกันโชว์คำใบ้ท่าทาง
+           เดิมแตะหน้าแรกแล้วแถวปุ่มโผล่ ดันตะแกรงลง ~98px แตะที่สองของ "แตะสองครั้ง" เลยตกไปโดนปุ่ม/การ์ดอื่น -->
+      <div class="sel-panel" id="selPanel" style="display:none">
+      <p class="sel-hint" id="selHint">แตะเพื่อเลือก · แตะสองครั้งเพื่อแต่งภาพ · กดค้างแล้วลากเพื่อเรียงลำดับ</p>
       <div class="chips" id="selActions" style="margin-bottom:8px;display:none">
         <span class="sel-label" id="selLabel"></span>
+        <button class="chip-btn" id="btnEdit" title="แต่งภาพได้ทีละหน้าที่เป็นรูป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
         <button class="chip-btn" id="btnRot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
         <button class="chip-btn danger" id="btnDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
       </div>
@@ -148,6 +153,7 @@
         <button class="chip-btn" data-selgo="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
         <button class="chip-btn" data-selgo="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
         <button class="chip-btn" data-selgo="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
+      </div>
       </div>
 
       <div id="grid" class="grid"></div>
@@ -251,11 +257,11 @@
       <div class="box">
         <div class="seg" id="wmScopeSeg">
           <button data-sc="all" class="on">ทุกหน้า</button>
-          <button data-sc="sel">เลือกหน้า</button>
+          <button data-sc="sel">เฉพาะที่เลือก</button>
         </div>
         <div class="picker" data-picker></div>
       </div>
-      <p class="hint">ลายน้ำยังไม่ถูกเผาลงไฟล์จนกว่าจะกดส่งออก แก้หรือลบได้ตลอด</p>
+      <p class="hint">ลายน้ำจะถูกใส่ลงไฟล์ตอนกดส่งออก แก้หรือลบได้จนถึงตอนนั้น</p>
     </div>
     <div class="foot">
       <button class="btn primary" id="btnWmApply">ใส่ลายน้ำ</button>
@@ -273,7 +279,7 @@
       <div class="box">
         <canvas id="sigPad"></canvas>
         <div class="chips">
-          <button class="chip-btn" id="btnSigClear"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg>ล้าง</button>
+          <button class="chip-btn" id="btnSigClear"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg>ล้างลายเซ็น</button>
           <label class="chip-btn"><svg class="ic" viewBox="0 0 24 24"><use href="#i-upload"/></svg>อัปโหลดรูป
             <input type="file" accept="image/*" hidden id="sigFile"></label>
           <span class="grow"></span>
@@ -285,7 +291,7 @@
       <div class="box">
         <div class="seg" id="sigScopeSeg">
           <button data-sc="all">ทุกหน้า</button>
-          <button data-sc="sel" class="on">เลือกหน้า</button>
+          <button data-sc="sel" class="on">เฉพาะที่เลือก</button>
         </div>
         <div class="picker" data-picker></div>
       </div>
@@ -491,19 +497,19 @@
       <div class="box">
         <div class="seg" id="rdScopeSeg">
           <button data-sc="all">ทุกหน้า</button>
-          <button data-sc="sel" class="on">เลือกหน้า</button>
+          <button data-sc="sel" class="on">เฉพาะที่เลือก</button>
         </div>
         <div class="picker" data-picker></div>
       </div>
       <p class="hint">หน้าที่มาจากไฟล์ PDF จะถูกแปลงเป็นรูปให้อัตโนมัติ เพราะกล่องดำที่วางทับ PDF ไม่ได้ลบตัวอักษรข้างใต้ — คนรับยัง copy ข้อความออกไปได้</p>
     </div>
-    <div class="foot"><button class="btn primary" id="btnRdStart">เริ่มขีดดำ</button></div>
+    <div class="foot"><button class="btn primary" id="btnRdStart">เริ่มปกปิด</button></div>
   </section>
 
   <section class="view" id="view-redact">
     <div class="flow-head">
       <button class="back" data-back="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
-      <h2>ขีดดำทับข้อมูล</h2>
+      <h2>ปกปิดข้อมูล</h2>
     </div>
     <div class="stage"><div class="canvas-host"><canvas id="rdCv"></canvas></div></div>
     <div class="sheet">
@@ -571,11 +577,11 @@
       <div class="box">
         <div class="seg" id="exScopeSeg">
           <button data-sc="all" class="on">ทุกหน้า</button>
-          <button data-sc="sel">เลือกหน้า</button>
+          <button data-sc="sel">เฉพาะที่เลือก</button>
         </div>
         <div class="picker" data-picker></div>
       </div>
-      <p class="hint">อยากแยกไฟล์: เลือกหน้าที่ต้องการในแท็บ “เอกสาร” แล้วเลือก “เฉพาะหน้าที่เลือก”</p>
+      <p class="hint">อยากแยกไฟล์: เลือกหน้าที่ต้องการในแท็บ “เอกสาร” แล้วเลือก “เฉพาะที่เลือก”</p>
     </div>
     <div class="foot">
       <button class="btn primary" id="btnExport">สร้าง PDF</button>

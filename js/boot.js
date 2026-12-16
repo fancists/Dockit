@@ -161,7 +161,7 @@ async function boot(){
   $('selTools').addEventListener('click', e => {
     const b = e.target.closest('[data-selgo]');
     if (!b) return;
-    if (!App.sel.size){ toast('เลือกหน้าก่อน'); return; }
+    if (!App.sel.size){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน', 3000); return; }
     const v = b.dataset.selgo;
     selectSeg(SCOPE_SEG[v], 'sel');
     showView(v);              // showView เรียก renderPickers()/wmDraw() ให้อยู่แล้ว
@@ -169,6 +169,7 @@ async function boot(){
 
   $('btnSelAll').onclick = () => { App.pages.forEach(p => App.sel.add(p.id)); renderGrid(); };
   $('btnSelNone').onclick = () => { App.sel.clear(); renderGrid(); };
+  $('btnEdit').onclick = () => { const l = selectedPages(); if (l.length === 1 && l[0].kind === 'img') openScan(l[0].id); };
   $('btnRot').onclick = rotateSelected;
   $('btnDel').onclick = deleteSelected;
 
@@ -195,9 +196,9 @@ async function boot(){
     cv.getContext('2d').drawImage(Scan.bm, 0, 0);
     const c = autoCorners(cv);
     busy(false);
-    if (!c){ toast('หาขอบไม่เจอ ลองลากมุมเอง'); Scan.cropOn = true; await drawScan(); return; }
+    if (!c){ toast('หาขอบเอกสารไม่เจอ ลากมุมเองได้เลย'); Scan.cropOn = true; await drawScan(); return; }
     Scan.corners = c; Scan.cropOn = true;
-    await drawScan(); toast('เจอขอบแล้ว ปรับมุมได้');
+    await drawScan(); toast('ตัดขอบให้แล้ว ลากมุมปรับเพิ่มได้');
   };
   $('btnScanRot').onclick = async () => {
     commitCrop();
@@ -224,6 +225,7 @@ async function boot(){
     $('wmStampBox').style.display = WM.kind === 'stamp' ? '' : 'none';
     $('wmImgBox').style.display   = WM.kind === 'img'   ? '' : 'none';
     $('wmColorRow').style.display = WM.kind === 'img'   ? 'none' : '';
+    $('btnWmApply').textContent   = WM.kind === 'stamp' ? 'ใส่ตราคร่อมสำเนา' : 'ใส่ลายน้ำ';
     // ตราคร่อมต้องอ่านออก ลายน้ำต้องจาง — สลับค่าตั้งต้นให้ตามโหมด
     if (WM.kind === 'stamp'){
       $('wmOpa').value = 92; $('wmRot').value = 0; $('wmSize').value = 90;

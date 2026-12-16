@@ -50,6 +50,13 @@ async function buildPdf(){
     await nextFrame();
     let page, geo;
 
+    // หน้า PDF ที่ยังมีกล่องปกปิด (เช่นกดลูกศรย้อนกลับแทนปุ่ม "เสร็จ") ต้องแปลงเป็นรูปก่อน
+    // ไม่งั้นข้อความใต้กล่องดำยังอยู่ในไฟล์ให้ copy ได้
+    if (p.kind === 'pdf' && p.overlays.some(o => o.kind === 'redact')){
+      await flattenPage(p);
+      await refreshThumb(p);
+    }
+
     if (p.kind === 'pdf'){
       const s = p.pdf.srcId;
       if (!srcCache[s]) srcCache[s] = await PDFLib.PDFDocument.load(App.srcs[s].bytes, { ignoreEncryption: true });
@@ -63,6 +70,7 @@ async function buildPdf(){
       geo = { R, w: ms.width, h: ms.height, W: sw ? ms.height : ms.width, H: sw ? ms.width : ms.height };
     } else {
       const cv = await buildImageCanvas(p, Ex.maxPx);   // crop + enhance + rotate already applied
+      burnRedactions(cv, p.overlays);                   // ลบพิกเซลใต้กล่องปกปิดก่อนฝังรูปลง PDF
       const isBW = p.img.enh.mode === 'bw';
       const blob = await canvasToBlob(cv, isBW ? 'image/png' : 'image/jpeg', Ex.qual);
       const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -95,6 +103,29 @@ async function buildPdf(){
 
   const bytes = await out.save({ useObjectStreams: true });
   return new Blob([bytes], { type: 'application/pdf' });
+}
+
+/* ลบข้อมูลใต้กล่องปกปิดจริง: เทสีลงบนพิกเซลของรูปก่อนฝังลง PDF
+   (เดิมวางกล่องดำเป็นเวกเตอร์ทับรูปเต็ม — แกะรูปออกจากไฟล์แล้วข้อมูลใต้กล่องยังอยู่)
+   พิกัดเป็นสัดส่วน 0..1 ของรูปที่ตามองเห็น เหมือนที่พรีวิวใช้ จึงใช้กับ cv ที่ crop/หมุนแล้วได้เลย
+   ขยายกล่องออกให้เต็มพิกเซล (floor/ceil) กันขอบกล่องเหลือพิกเซลเดิมจากการปัดเศษ */
+function burnRedactions(cv, overlays){
+  const ctx = cv.getContext('2d');
+  // แคนวาสที่ผ่าน rotateCanvas() อาจมี transform (translate/rotate) ค้างอยู่ใน context
+  // ถ้าไม่รีเซ็ต กล่องจะไปลงผิดที่ในหน้าที่หมุนแล้ว (เจอตอนเทสหมุน 90/180/270)
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  for (const o of overlays){
+    if (o.kind !== 'redact' || o.type !== 'rect') continue;
+    const x0 = Math.max(0, Math.floor(o.x * cv.width)),  y0 = Math.max(0, Math.floor(o.y * cv.height));
+    const x1 = Math.min(cv.width, Math.ceil((o.x + o.w) * cv.width)),
+          y1 = Math.min(cv.height, Math.ceil((o.y + o.h) * cv.height));
+    if (x1 <= x0 || y1 <= y0) continue;
+    ctx.fillStyle = o.color || '#000000';
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  ctx.restore();
 }
 
 /* ---- overlay writers (mirror of paintWM / paintObj) ---- */
@@ -292,7 +323,7 @@ function showDone(blob, name, opts){
 }
 
 async function doExport(){
-  if (!App.pages.length){ toast('ยังไม่มีหน้า'); return; }
+  if (!App.pages.length){ toast('ยังไม่มีเอกสาร เพิ่มรูปหรือ PDF ก่อน', 3000); return; }
   busy(true, 'กำลังสร้าง PDF…');
   try{
     const blob = await buildPdf();
@@ -301,7 +332,7 @@ async function doExport(){
     showDone(blob, name, { sub: 'รวม ' + n + ' หน้า พร้อมบันทึกหรือส่งต่อ' });
   } catch(e){
     console.error(e);
-    toast('สร้าง PDF ไม่สำเร็จ: ' + e.message, 4000);
+    toast('สร้าง PDF ไม่สำเร็จ ลองลดความละเอียดตอนส่งออก หรือเอาบางหน้าออกแล้วลองใหม่', 4000);
   }
   busy(false);
 }

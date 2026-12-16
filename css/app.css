@@ -134,7 +134,19 @@ body.flow #tabs{display:none}
 .chip-btn.danger{color:var(--t-red)}
 .chip-btn.round{padding:9px;border-radius:50%}
 .chip-btn:disabled{opacity:.4;pointer-events:none}
-.sel-label{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px}
+.sel-label{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px;
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* แผงคำสั่งของหน้าที่เลือก สูงคงที่ = แถว หมุน/ลบ/แต่งภาพ (39.5+8) + แถวทำต่อ (36.8+14)
+   ให้ตะแกรงไม่ขยับตอนเลือก/เลิกเลือก ไม่งั้นแตะสองครั้งพลาด · แถวคำสั่งห้ามตกบรรทัด (สูงเปลี่ยน = ตะแกรงกระโดดอีก) */
+.sel-panel{min-height:99px}
+.sel-hint{margin:2px 2px 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+#selActions{flex-wrap:nowrap}
+#selActions .chip-btn{flex-shrink:0}
+/* จอแคบกว่า 375px (เช่น 360) แถว "ทำต่อ" 4 ปุ่มจะตกเป็น 2 บรรทัด แผงสูงขึ้น ตะแกรงกระโดดตอนแตะ — ซ่อนไอคอนให้ลงแถวเดียว */
+@media (max-width:374px){
+  #selTools{flex-wrap:nowrap}
+  #selTools .chip-btn .ic{display:none}
+}
 /* แถวปุ่ม "ทำต่อกับที่เลือก" — 4 ปุ่มต้องลงแถวเดียวบนจอมือถือปกติ (390px)
    ไม่งั้นแถบควบคุมกินที่เหนือตะแกรงจนแทบไม่เห็นหน้าเอกสาร */
 /* "เลือกหมด / ล้าง" คือตัวคุมการเลือก ไม่ใช่คำสั่งที่ทำอะไรกับหน้าเอกสาร
@@ -156,6 +168,7 @@ body.flow #tabs{display:none}
 .card{
   position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
   overflow:hidden;aspect-ratio:3/4;cursor:pointer;transition:transform var(--tap);
+  touch-action:manipulation;   /* ไม่ให้เบราว์เซอร์ใช้แตะสองครั้งซูม — เราใช้แตะสองครั้งเปิดแต่งภาพ */
 }
 .card img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
 .card:active{transform:scale(.97)}

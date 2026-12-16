@@ -293,7 +293,7 @@ async function photoMakeFile(){
   try {
     if (Photo.fmt === 'pdf') await photoMakePdfInner();
     else await photoMakeImage();
-  } catch(e){ console.error(e); toast('สร้างไฟล์ไม่สำเร็จ: ' + e.message, 4000); }
+  } catch(e){ console.error(e); toast('สร้างไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง ถ้ายังไม่ได้ให้ใช้รูปที่เล็กลง', 4000); }
   busy(false);
 }
 

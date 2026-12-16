@@ -199,7 +199,7 @@ function wireHistPicker(){
     if (!b) return;
     e.preventDefault();
     await historyDelete(+b.dataset.hpDel);
-    toast('ลบแล้ว');
+    toast('ลบไฟล์แล้ว');
     await openHistPicker();          // วาดลิสต์ใหม่ ให้ยอดที่เลือกตรงกับของที่เหลือ
   });
   $('histPicker').addEventListener('click', e => {
@@ -240,7 +240,7 @@ function wireHistory(){
       historyDownload(id, row.querySelector('.nm').textContent);
     } else if (b.dataset.act === 'del'){
       await historyDelete(id);
-      toast('ลบแล้ว');
+      toast('ลบไฟล์แล้ว');
       renderHistory();
     }
   });

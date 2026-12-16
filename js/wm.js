@@ -284,9 +284,9 @@ async function wmDraw(){
 
 /* ---------- apply / clear ---------- */
 async function applyWatermark(){
-  if (!App.pages.length){ toast('ยังไม่มีหน้า'); return; }
+  if (!App.pages.length){ toast('ยังไม่มีเอกสาร เพิ่มรูปหรือ PDF ก่อน', 3000); return; }
   const targets = scopePages(segScope('wmScopeSeg'));
-  if (!targets.length){ toast('เลือกหน้าที่จะใส่ก่อน'); return; }
+  if (!targets.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน หรือสลับเป็น “ทุกหน้า”', 3000); return; }
 
   const r = buildWmBase();
   if (r.err){ toast(r.err); return; }
@@ -305,7 +305,7 @@ async function applyWatermark(){
     }
   } catch(e){
     console.error(e); busy(false); renderGrid();
-    toast('ใส่ลายน้ำไม่สำเร็จ: ' + e.message, 3500);
+    toast('ใส่ลายน้ำไม่สำเร็จ ลองใหม่อีกครั้ง หรือเลือกเฉพาะบางหน้า', 3500);
     return;
   }
   busy(false);
@@ -326,7 +326,7 @@ async function applyWatermark(){
 
 async function clearWatermark(){
   const targets = scopePages(segScope('wmScopeSeg'));
-  if (!targets.length){ toast('เลือกหน้าก่อน'); return; }
+  if (!targets.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน หรือสลับเป็น “ทุกหน้า”', 3000); return; }
   // ลบเฉพาะช่องที่กำลังเปิดอยู่ (ลายน้ำจาง / ตราคร่อม) ไม่ล้างของอีกช่องทิ้ง
   const slot = WM.kind === 'stamp' ? 'stamp' : 'wm';
   const hit = o => o.kind === 'wm' && (o.slot || 'wm') === slot;
@@ -341,7 +341,7 @@ async function clearWatermark(){
     }
   } catch(e){
     console.error(e); busy(false); renderGrid();
-    toast('ลบไม่สำเร็จ: ' + e.message, 3500);
+    toast('ลบไม่สำเร็จ ลองใหม่อีกครั้ง', 3500);
     return;
   }
   busy(false);

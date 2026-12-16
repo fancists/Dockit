@@ -133,7 +133,7 @@ function placePick(p){ return Place.pick ? Place.pick(p) : null; }
 async function startPlacement(){
   if (!App.sig){ toast('บันทึกลายเซ็นก่อน'); return; }
   const list = scopePages(segScope('sigScopeSeg'));
-  if (!list.length){ toast('เลือกหน้าที่จะเซ็นก่อน'); return; }
+  if (!list.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน หรือสลับเป็น “ทุกหน้า”', 3000); return; }
   const withDate = $('sigDate').checked;
 
   for (const p of list){
@@ -186,7 +186,7 @@ async function drawPlace(){
   try{ full = await renderPageCanvas(p, 1000); }
   catch(e){
     console.error(e);
-    toast('เปิดหน้านี้ไม่ได้ (ไฟล์เสียหรือกู้คืนไม่สำเร็จ): ' + e.message, 3500);
+    toast('เปิดหน้านี้ไม่ได้ ไฟล์อาจเสียหรือกู้คืนไม่สำเร็จ ลองนำเข้าไฟล์ใหม่', 3500);
     $('placeBox').classList.remove('on');
     return;
   }
@@ -293,7 +293,7 @@ async function placeDone(){
   try{ for (const p of Sig.list) await refreshThumb(p); }
   catch(e){
     console.error(e); busy(false); renderGrid();
-    toast('อัปเดตไม่สำเร็จ: ' + e.message, 3500);
+    toast('อัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง', 3500);
     return;
   }
   busy(false);
