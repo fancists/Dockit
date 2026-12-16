@@ -7,7 +7,8 @@
    ============================================================ */
 :root{
   --brand:oklch(0.34 0.1 190);      /* teal เข้ม — หัวข้อ ปุ่มหลัก */
-  --accent:oklch(0.62 0.12 190);    /* ฟ้าน้ำทะเล — active, ลิงก์ */
+  --accent:oklch(0.62 0.12 190);    /* ฟ้าน้ำทะเล — พื้นปุ่ม ขอบ ไอคอน (ใช้เป็นสีตัวอักษรเล็กไม่ได้ contrast ไม่พอ) */
+  --accent-text:oklch(0.46 0.1 190);/* เฉพาะตัวอักษรสีเน้น: tab ที่เลือก ลิงก์ — contrast ผ่าน 4.5:1 */
   --bg:oklch(0.975 0.005 95);       /* ครีม */
   --surface:#ffffff;
   --line:oklch(0.9 0.005 90);
@@ -52,14 +53,14 @@ button,input{font:inherit;color:inherit}
   padding:calc(20px + var(--safet)) 20px 14px;display:flex;align-items:center;gap:14px;flex-shrink:0;
 }
 .back{
-  width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--line);
+  width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);
   display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;color:var(--brand);
   transition:transform var(--tap);
 }
 .back:active{transform:scale(.9)}
-.back .ic{width:15px;height:15px;stroke-width:2.2}
+.back .ic{width:18px;height:18px;stroke-width:2.2}
 .flow-head h2{margin:0;font-size:19px;font-weight:800;flex:1}
-.flow-head .act{background:none;border:0;color:var(--accent);font-size:14px;font-weight:700;cursor:pointer;padding:6px 2px}
+.flow-head .act{background:none;border:0;color:var(--accent-text);font-size:14px;font-weight:700;cursor:pointer;padding:6px 2px}
 
 /* ---------- views ---------- */
 #main{flex:1;overflow:hidden;position:relative}
@@ -73,7 +74,8 @@ body.flow #tabs{display:none}
 .sec{font-size:13px;font-weight:700;letter-spacing:.4px;margin:20px 0 10px;color:var(--brand)}
 .sec:first-child{margin-top:6px}
 .sec-row{display:flex;align-items:center;justify-content:space-between}
-.sec-row .lnk{color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;background:none;border:0}
+.sec-row .lnk{color:var(--accent-text);font-size:13px;font-weight:700;cursor:pointer;background:none;border:0;
+  min-height:44px;padding:0 6px;margin:-12px -6px}   /* เป้าแตะ 44px แต่ไม่ดันความสูงของแถว */
 .hint{margin:10px 2px 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
 .grow{flex:1}
 
@@ -101,7 +103,7 @@ body.flow #tabs{display:none}
 .row:last-child{border-bottom:0}
 .row .badge{
   width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
-  color:#fff;font-size:10px;font-weight:800;flex:none;overflow:hidden;
+  color:#fff;font-size:12px;font-weight:800;flex:none;overflow:hidden;
 }
 .row .badge img{width:100%;height:100%;object-fit:cover}
 .row .meta{flex:1;min-width:0}
@@ -119,7 +121,8 @@ body.flow #tabs{display:none}
 .btn.accent{background:var(--accent);color:var(--ink)}
 .btn.ghost{background:var(--surface);border-color:var(--line);color:var(--brand)}
 .btn.ghost.danger{color:var(--t-red)}
-.btn.sm{padding:11px 18px;font-size:14px;border-radius:var(--r-m)}
+.btn.destructive{background:oklch(0.5 0.16 28);color:#fff}   /* ปุ่มยืนยันการลบ: ขาวบนแดงเข้ม contrast ≥ 4.5:1 */
+.btn.sm{padding:11px 18px;font-size:14px;border-radius:var(--r-m);min-height:44px}
 .btn:disabled{opacity:.42}
 
 .chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -127,18 +130,19 @@ body.flow #tabs{display:none}
   display:inline-flex;align-items:center;gap:6px;background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-pill);
   padding:9px 15px 9px 12px;font-size:13px;font-weight:700;color:var(--brand);cursor:pointer;
+  min-height:44px;   /* แตะง่ายด้วยนิ้ว: เป้าแตะขั้นต่ำ 44px */
   transition:transform var(--tap),background var(--tap);
 }
 .chip-btn .ic{width:16px;height:16px}
 .chip-btn:active{transform:scale(.94);background:var(--line-2)}
 .chip-btn.danger{color:var(--t-red)}
-.chip-btn.round{padding:9px;border-radius:50%}
+.chip-btn.round{padding:9px;border-radius:50%;min-width:44px;justify-content:center}
 .chip-btn:disabled{opacity:.4;pointer-events:none}
 .sel-label{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px;
   min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* แผงคำสั่งของหน้าที่เลือก สูงคงที่ = แถว หมุน/ลบ/แต่งภาพ (39.5+8) + แถวทำต่อ (36.8+14)
    ให้ตะแกรงไม่ขยับตอนเลือก/เลิกเลือก ไม่งั้นแตะสองครั้งพลาด · แถวคำสั่งห้ามตกบรรทัด (สูงเปลี่ยน = ตะแกรงกระโดดอีก) */
-.sel-panel{min-height:99px}
+.sel-panel{min-height:110px}
 .sel-hint{margin:2px 2px 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
 #selActions{flex-wrap:nowrap}
 #selActions .chip-btn{flex-shrink:0}
@@ -179,11 +183,11 @@ body.flow #tabs{display:none}
 }
 .card .no{
   position:absolute;left:6px;top:6px;background:rgba(255,255,255,.94);color:var(--muted);
-  border-radius:var(--r-pill);padding:1px 8px;font-size:11px;font-weight:800;
+  border-radius:var(--r-pill);padding:1px 8px;font-size:12px;font-weight:800;
 }
 .card .tag{
   position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.94);color:var(--muted-2);
-  border-radius:var(--r-pill);padding:1px 7px;font-size:10px;font-weight:800;
+  border-radius:var(--r-pill);padding:1px 7px;font-size:12px;font-weight:800;
 }
 .card .marks{position:absolute;left:6px;bottom:6px;display:flex;gap:4px}
 .card .marks b{
@@ -214,7 +218,7 @@ body.flow #tabs{display:none}
   width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-m);
   padding:13px 14px;transition:border-color var(--tap);
 }
-.inp:focus{outline:none;border-color:var(--accent)}
+.inp:focus{border-color:var(--accent)}
 
 /* segmented / option pills (แบบ draft: pill เต็มความกว้าง เลือกแล้วทึบ) */
 .seg{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
@@ -244,8 +248,9 @@ body.flow #tabs{display:none}
 .switch input:checked + i::after{transform:translateX(19px)}
 
 .row-color{display:flex;align-items:center;gap:12px}
-.sw{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);cursor:pointer;
+.sw{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);cursor:pointer;position:relative;
     transition:box-shadow var(--tap)}
+.sw::after{content:'';position:absolute;inset:-5px}   /* ขยายพื้นที่แตะเป็น 44px โดยหน้าตาเท่าเดิม */
 .sw.on{box-shadow:0 0 0 2.5px var(--accent)}
 .sw.custom{position:relative;overflow:hidden;display:block;padding:0;
   background:conic-gradient(from 0deg,#ff3b3b,#ffb300,#c6ff00,#00d68f,#00a8ff,#7c5cff,#ff3b3b)}
@@ -315,7 +320,7 @@ body.flow #tabs{display:none}
   border-radius:var(--r);padding:12px 16px;width:100%;text-align:left;
 }
 .done-file .badge{width:32px;height:32px;border-radius:8px;background:var(--t-green);color:#fff;
-  font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
 .done-file .nm{flex:1;min-width:0;font-size:13px;font-weight:700;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .done-file .sz{font-size:12px;color:var(--muted);flex:none}
@@ -324,15 +329,32 @@ a.btn{text-decoration:none;display:block}
 /* ---------- tab bar ---------- */
 #tabs{
   display:flex;background:var(--surface);border-top:1px solid var(--line);
-  padding:10px 20px calc(14px + var(--safeb));z-index:20;
+  padding:10px 8px calc(14px + var(--safeb));z-index:20;
 }
 #tabs button{
-  flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:700;
+  flex:1;min-width:0;background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;
   display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
   transition:color var(--tap);
 }
-#tabs button.on{color:var(--accent)}
+#tabs button.on{color:var(--accent-text)}
 #tabs button:active{opacity:.55}
+.tab-ic{position:relative;display:flex}
+.tab-badge{position:absolute;top:-5px;left:calc(100% - 6px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;
+  background:var(--brand);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+
+/* ---------- หน้าแรก: ทางลัดทำต่อ ---------- */
+#homeRecent[hidden]{display:none}
+#homeRecent[hidden]+.sec{margin-top:6px}
+.resume{width:100%;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;
+  background:var(--brand);color:#fff;border:0;border-radius:var(--r-xl);padding:14px 16px;min-height:72px;
+  transition:transform var(--tap)}
+.resume:active{transform:scale(.98)}
+.resume .rs-ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.resume .ic{width:20px;height:20px}
+.resume .rs-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.resume b{font-size:15px}
+.resume small{font-size:12.5px;opacity:.88}
 
 /* ---------- toast / busy ---------- */
 #toast{
@@ -373,12 +395,12 @@ textarea.inp{resize:vertical;min-height:84px;line-height:1.6;font-family:inherit
 .libcard img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#fff}
 .libph{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;
   background:var(--bg);color:var(--muted);font-size:12px;font-weight:800}
-.libnm{padding:6px 8px 8px;font-size:11.5px;line-height:1.35;font-weight:700;
+.libnm{padding:6px 8px 8px;font-size:13px;line-height:1.35;font-weight:700;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* .tag มีสไตล์เฉพาะใน .card เท่านั้น ต้องกำหนดของ .libcard เองไม่งั้นข้อความหลุดออกนอกการ์ด */
 .libcard .tag{
   position:absolute;right:6px;top:6px;background:rgba(255,255,255,.94);color:var(--muted);
-  border-radius:var(--r-pill);padding:1px 7px;font-size:10px;font-weight:800;
+  border-radius:var(--r-pill);padding:1px 7px;font-size:12px;font-weight:800;
 }
 
 #libAct{
@@ -401,6 +423,12 @@ textarea.inp{resize:vertical;min-height:84px;line-height:1.6;font-family:inherit
 }
 #nextStep.on{display:flex}
 
+#confirmSheet{
+  position:fixed;inset:0;z-index:75;display:none;
+  align-items:flex-end;justify-content:center;background:rgba(10,20,22,.5);
+}
+#confirmSheet.on{display:flex}
+
 #needFiles{
   position:fixed;inset:0;z-index:70;display:none;
   align-items:flex-end;justify-content:center;background:rgba(10,20,22,.42);
@@ -410,6 +438,7 @@ textarea.inp{resize:vertical;min-height:84px;line-height:1.6;font-family:inherit
   width:100%;max-width:520px;background:var(--surface);
   border-radius:var(--r-xl) var(--r-xl) 0 0;padding:26px 20px calc(20px + var(--safeb));
   text-align:center;animation:up .24s cubic-bezier(.32,.72,0,1);
+  max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;   /* จอเตี้ย (แนวนอน) แผ่นสูงเกินจอต้องเลื่อนได้ ไม่ใช่ถูกตัดหัว */
 }
 @keyframes up{from{transform:translateY(18px);opacity:.4}to{transform:none;opacity:1}}
 .nf-t{font-size:17px;font-weight:800;margin-bottom:6px}
@@ -427,7 +456,7 @@ textarea.inp{resize:vertical;min-height:84px;line-height:1.6;font-family:inherit
 .pk img{width:100%;height:100%;object-fit:contain;display:block}
 .pk .n{
   position:absolute;left:4px;top:4px;background:rgba(255,255,255,.94);color:var(--muted);
-  border-radius:var(--r-pill);padding:0 6px;font-size:10px;font-weight:800;
+  border-radius:var(--r-pill);padding:0 6px;font-size:12px;font-weight:800;
 }
 .pk.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .pk.on::after{
@@ -438,3 +467,21 @@ textarea.inp{resize:vertical;min-height:84px;line-height:1.6;font-family:inherit
 .pk-add{display:flex;align-items:center;justify-content:center;
   border:1.5px dashed var(--line);background:var(--bg);color:var(--brand)}
 .pk-add .ic{width:22px;height:22px}
+
+/* สไลเดอร์: ให้แถบจับสูง 32px แตะติดง่ายขึ้น (เดิม 22px) */
+input[type=range]{height:32px;margin:0}
+
+/* ---------- หมายเหตุท้ายหน้าแรก (ความเป็นส่วนตัว + เวอร์ชัน) ---------- */
+.foot-note{margin:26px 2px 4px;font-size:12.5px;line-height:1.7;color:var(--muted);text-align:center}
+#appVer{font-size:12px}
+
+/* ---------- การเข้าถึง ---------- */
+/* วงโฟกัสสำหรับคนใช้คีย์บอร์ด/switch (ไม่โผล่ตอนแตะด้วยนิ้ว) */
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+#tabs button:focus-visible{outline-offset:-3px;border-radius:var(--r-m)}
+/* ผู้ใช้ที่ตั้งค่า "ลดการเคลื่อนไหว" — ตัดแอนิเมชันเปลี่ยนหน้า/กดปุ่ม แต่ยังหมุนสปินเนอร์ไว้เป็นสัญญาณกำลังโหลด */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .spin{animation-duration:1.6s !important;animation-iteration-count:infinite !important}
+}

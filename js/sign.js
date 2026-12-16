@@ -92,7 +92,7 @@ function copyCanvas(cv){
 function setSignature(dataUrl, ratio){
   App.sig = { dataUrl, ratio };
   try { localStorage.setItem('dockit.sig', JSON.stringify(App.sig)); } catch(e){}
-  $('sigSaved').innerHTML = '<img src="' + dataUrl + '"><div class="dim sm">บันทึกลายเซ็นแล้ว</div>';
+  $('sigSaved').innerHTML = '<img alt="ภาพลายเซ็น" src="' + dataUrl + '"><div class="dim sm">บันทึกลายเซ็นแล้ว</div>';
   toast('บันทึกลายเซ็นแล้ว');
 }
 function loadSavedSignature(){
@@ -100,7 +100,7 @@ function loadSavedSignature(){
     const s = JSON.parse(localStorage.getItem('dockit.sig') || 'null');
     if (s && s.dataUrl){
       App.sig = s;
-      $('sigSaved').innerHTML = '<img src="' + s.dataUrl + '"><div class="dim sm">ลายเซ็นที่บันทึกไว้</div>';
+      $('sigSaved').innerHTML = '<img alt="ภาพลายเซ็น" src="' + s.dataUrl + '"><div class="dim sm">ลายเซ็นที่บันทึกไว้</div>';
     }
   } catch(e){}
 }
@@ -130,11 +130,17 @@ const Place = { pick: null, back: 'sign', title: 'วางลายเซ็น
 
 function placePick(p){ return Place.pick ? Place.pick(p) : null; }
 
+/* เก็บสถานะ overlay ก่อนเริ่มวาง — ปุ่มย้อนกลับ = ยกเลิก คืนค่านี้ ส่วน "เสร็จ" = ยืนยัน */
+function snapOverlays(list){
+  return list.map(p => ({ p: p, ov: p.overlays.map(o => Object.assign({}, o)) }));
+}
+
 async function startPlacement(){
   if (!App.sig){ toast('บันทึกลายเซ็นก่อน'); return; }
   const list = scopePages(segScope('sigScopeSeg'));
   if (!list.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน หรือสลับเป็น “ทุกหน้า”', 3000); return; }
   const withDate = $('sigDate').checked;
+  const snap = snapOverlays(list);
 
   for (const p of list){
     if (!p.overlays.some(o => o.kind === 'sig' && o.type === 'img')){
@@ -152,15 +158,15 @@ async function startPlacement(){
     }
   }
   openPlacement(list, {
-    kind: 'sig', back: 'sign', title: 'วางลายเซ็น',
+    kind: 'sig', back: 'sign', title: 'วางลายเซ็น', snap: snap,
     pick: p => p.overlays.find(o => o.kind === 'sig' && o.type === 'img')
   });
 }
 
 /* เรียกจากลายน้ำ/ตราคร่อมโหมด "วางเอง" */
-function startOverlayPlacement(list, slot, kind, title){
+function startOverlayPlacement(list, slot, kind, title, snap){
   openPlacement(list, {
-    kind: kind, back: 'wm', title: title,
+    kind: kind, back: 'wm', title: title, snap: snap,
     pick: p => p.overlays.find(o => o.kind === 'wm' && (o.slot || 'wm') === slot && o.layout === 'free')
   });
 }
@@ -168,8 +174,8 @@ function startOverlayPlacement(list, slot, kind, title){
 async function openPlacement(list, opt){
   Sig.list = list; Sig.idx = 0;
   Object.assign(Place, opt);
+  if (!opt.snap) Place.snap = snapOverlays(list);
   $('placeTitle').textContent = opt.title;
-  $('placeBack').dataset.back = opt.back;
   $('btnPlaceDel').textContent = opt.kind === 'sig' ? 'ลบลายเซ็น' : 'ลบออกจากหน้านี้';
   showView('place');
   await drawPlace();
@@ -227,8 +233,9 @@ function wirePlaceBox(){
     const o = p && placePick(p);
     if (!o) return;
     const cv = $('placeCv');
-    const isHandle = e.target.classList.contains('handle');
-    mode = isHandle ? (e.target.classList.contains('rot') ? 'rotate' : 'size') : 'move';
+    // แตะกลางไอคอนหมุน เป้าหมายคือ <svg>/<use> ข้างใน ไม่ใช่ตัว .handle — ต้องไล่ขึ้นไปหา .handle ไม่งั้นกลายเป็นลากย้าย
+    const hd = e.target.closest ? e.target.closest('.handle') : null;
+    mode = hd ? (hd.classList.contains('rot') ? 'rotate' : 'size') : 'move';
     const rect = box.getBoundingClientRect();
     st = {
       x: e.clientX, y: e.clientY, o: Object.assign({}, o), W: cv.width, H: cv.height, ref: o, p,
@@ -287,6 +294,18 @@ async function placeDelete(){
   }
   await drawPlace();
   toast('ลบออกจากหน้านี้แล้ว');
+}
+/* ปุ่มย้อนกลับ = ยกเลิก: คืน overlay ทุกหน้าเป็นก่อนเริ่มวาง ไม่ทิ้งลายเซ็น/ลายน้ำไว้ครึ่งๆ กลางๆ */
+async function placeCancel(){
+  busy(true, 'กำลังยกเลิก…');
+  try{
+    for (const s of (Place.snap || [])) s.p.overlays = s.ov.map(o => Object.assign({}, o));
+    for (const p of Sig.list) await refreshThumb(p);
+  } catch(e){ console.error(e); }
+  finally { busy(false); }
+  renderGrid();
+  showView(Place.back);
+  toast(Place.kind === 'sig' ? 'ยกเลิกแล้ว ยังไม่ได้ใส่ลายเซ็น' : 'ยกเลิกแล้ว ยังไม่ได้วางตามที่เลือก', 3000);
 }
 async function placeDone(){
   busy(true, 'กำลังอัปเดต…');

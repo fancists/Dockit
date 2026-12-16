@@ -5,12 +5,13 @@
    เพราะกล่องทับใน PDF ไม่ได้ลบตัวอักษรข้างใต้ — คนรับยัง copy ออกไปได้
    ============================================================ */
 
-const Redact = { list: [], idx: 0, sel: null };
+const Redact = { list: [], idx: 0, sel: null, undo: [], snap: [] };
 
 async function startRedact(){
   const list = scopePages(segScope('rdScopeSeg'));
   if (!list.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน หรือสลับเป็น “ทุกหน้า”', 3000); return; }
   Redact.list = list; Redact.idx = 0; Redact.sel = null;
+  Redact.undo = []; Redact.snap = snapOverlays(list);
   showView('redact');
   await drawRedact();
 }
@@ -58,53 +59,93 @@ async function drawRedact(){
     ctx.setLineDash([]);
   }
   $('btnRdDel').disabled = !Redact.sel;
+  $('btnRdUndo').disabled = !Redact.undo.length;
   const n = p.overlays.filter(o => o.kind === 'redact').length;
   $('rdCount').textContent = n ? n + ' จุดบนหน้านี้' : 'ลากบนหน้าเพื่อขีดทับ';
 }
 
+/* เลิกทำ: เก็บสถานะ overlay ของหน้าก่อนแก้ทุกครั้ง (วาด/ย้าย/ลบกล่อง) */
+function redactPushUndo(p){
+  Redact.undo.push({ p: p, ov: p.overlays.map(o => Object.assign({}, o)) });
+  if (Redact.undo.length > 60) Redact.undo.shift();
+}
+async function redactUndo(){
+  const u = Redact.undo.pop();
+  if (!u) return;
+  u.p.overlays = u.ov.map(o => Object.assign({}, o));
+  Redact.sel = null;
+  // ไปที่หน้าที่ถูกแก้ ให้เห็นผลที่เลิกทำ
+  const i = Redact.list.indexOf(u.p);
+  if (i >= 0) Redact.idx = i;
+  await drawRedact();
+}
+
 function wireRedactCanvas(){
   const cv = $('rdCv');
+  const MOVE_PX = 6;                 // ขยับเกินนี้ถึงนับว่า "ลาก" ไม่ใช่ "แตะ"
   let st = null;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const norm = e => {
     const r = cv.getBoundingClientRect();
-    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+    return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)];
+  };
+  const startDraw = (p, x, y) => {
+    redactPushUndo(p);
+    const o = { kind: 'redact', type: 'rect', x, y, w: 0, h: 0, color: '#000000', opacity: 100 };
+    p.overlays.push(o); Redact.sel = o;
+    return { mode: 'draw', x, y, ref: o, p: p, undone: false };
   };
   cv.addEventListener('pointerdown', e => {
     const p = Redact.list[Redact.idx];
     if (!p) return;
     const [x, y] = norm(e);
-    const hit = [...p.overlays].reverse().find(o => o.kind === 'redact' &&
-      x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h);
-    if (hit){ Redact.sel = hit; st = { mode: 'move', x, y, o: Object.assign({}, hit), ref: hit }; }
-    else {
-      const o = { kind: 'redact', type: 'rect', x, y, w: 0, h: 0, color: '#000000', opacity: 100 };
-      p.overlays.push(o); Redact.sel = o;
-      st = { mode: 'draw', x, y, ref: o };
+    const inside = o => o.kind === 'redact' && x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h;
+    const sel = Redact.sel && p.overlays.includes(Redact.sel) ? Redact.sel : null;
+    const hit = [...p.overlays].reverse().find(inside);
+    if (sel && inside(sel)){
+      // ลากกล่องที่เลือกอยู่ = ย้ายกล่อง
+      redactPushUndo(p);
+      st = { mode: 'move', x, y, o: Object.assign({}, sel), ref: sel, p: p, moved: false };
+    } else if (hit){
+      // แตะกล่องอื่น = เลือก · ลากเริ่มจากในกล่อง = วาดกล่องใหม่ (ไม่ย้ายกล่องเดิมโดยไม่ตั้งใจ)
+      st = { mode: 'pending', x, y, cx: e.clientX, cy: e.clientY, ref: hit, p: p };
+    } else {
+      st = startDraw(p, x, y);
     }
     cv.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
   cv.addEventListener('pointermove', e => {
     if (!st) return;
-    const [x, y] = norm(e), o = st.ref;
+    const [x, y] = norm(e);
+    if (st.mode === 'pending'){
+      if (Math.hypot(e.clientX - st.cx, e.clientY - st.cy) < MOVE_PX) return;
+      st = startDraw(st.p, st.x, st.y);
+    }
+    const o = st.ref;
     if (st.mode === 'draw'){
       o.x = Math.min(st.x, x); o.y = Math.min(st.y, y);
       o.w = Math.abs(x - st.x); o.h = Math.abs(y - st.y);
     } else {
-      o.x = st.o.x + (x - st.x); o.y = st.o.y + (y - st.y);
+      o.x = clamp(st.o.x + (x - st.x), 0, 1 - o.w);     // กล่องไม่หลุดขอบหน้า
+      o.y = clamp(st.o.y + (y - st.y), 0, 1 - o.h);
+      if (o.x !== st.o.x || o.y !== st.o.y) st.moved = true;
     }
     drawRedact();
     e.preventDefault();
   }, { passive: false });
   const up = async () => {
     if (!st) return;
-    const o = st.ref;
-    if (st.mode === 'draw' && (o.w < 0.012 || o.h < 0.008)){
-      const p = Redact.list[Redact.idx];
-      p.overlays = p.overlays.filter(x => x !== o);
+    const s = st; st = null;
+    if (s.mode === 'pending'){            // แตะกล่อง = เลือกกล่องนั้น
+      Redact.sel = s.ref;
+    } else if (s.mode === 'draw' && (s.ref.w < 0.012 || s.ref.h < 0.008)){
+      s.p.overlays = s.p.overlays.filter(x => x !== s.ref);   // แตะเฉยๆ ไม่ได้ลาก ไม่ต้องมีกล่อง
+      Redact.undo.pop();
       Redact.sel = null;
+    } else if (s.mode === 'move' && !s.moved){
+      Redact.undo.pop();                  // แตะกล่องที่เลือกอยู่ แต่ไม่ได้ย้าย
     }
-    st = null;
     await drawRedact();
   };
   cv.addEventListener('pointerup', up);
@@ -113,9 +154,27 @@ function wireRedactCanvas(){
 
 async function redactDeleteSel(){
   const p = Redact.list[Redact.idx];
+  if (!Redact.sel) return;
+  redactPushUndo(p);
   p.overlays = p.overlays.filter(o => o !== Redact.sel);
   Redact.sel = null;
   await drawRedact();
+}
+/* ปุ่มย้อนกลับ: ถ้ามีการวาด/ย้าย/ลบกล่องในรอบนี้ ถามก่อนทิ้ง ไม่ให้งานหายเงียบๆ */
+async function redactBack(){
+  if (Redact.undo.length){
+    if (!await askConfirm({ title: 'ออกโดยไม่บันทึก?', body: 'กล่องที่วาดหรือแก้ไว้รอบนี้จะหายไป ถ้าจะเก็บไว้ให้กด “เสร็จ”',
+                            ok: 'ออกโดยไม่บันทึก', cancel: 'อยู่ต่อ', danger: true })) return;
+    busy(true, 'กำลังยกเลิก…');
+    try{
+      for (const sn of Redact.snap) sn.p.overlays = sn.ov.map(o => Object.assign({}, o));
+      for (const p of Redact.list) await refreshThumb(p);
+    } catch(e){ console.error(e); }
+    finally { busy(false); }
+    renderGrid();
+  }
+  Redact.undo = []; Redact.sel = null;
+  showView('redactPick');
 }
 async function redactNav(d){
   Redact.idx = Math.max(0, Math.min(Redact.list.length - 1, Redact.idx + d));
@@ -152,6 +211,7 @@ async function redactDone(){
     return;
   }
   busy(false);
+  Redact.undo = [];
   renderGrid();
   showView('pages');
   offerNextStep('ปกปิดข้อมูลแล้ว', Redact.list.length + ' หน้า — ทำอะไรต่อดี?', 'redactPick');

@@ -46,8 +46,7 @@ const nextFrame = () => new Promise(r => setTimeout(r, 0));
 
 /* หน้าที่เป็น "flow" ซ่อนแท็บล่างและมีปุ่มย้อนกลับของตัวเอง (ตาม design draft) */
 const FLOW_VIEWS = new Set(['scan', 'wm', 'sign', 'place', 'photo', 'idcard', 'idcrop',
-                            'redactPick', 'redact', 'export', 'done', 'history',
-                            'library', 'libFolder']);
+                            'redactPick', 'redact', 'export', 'done']);   // คลัง/ประวัติ อยู่บน tab bar ไม่ใช่ flow
 
 /* เครื่องมือที่ทำงานกับหน้าเอกสาร — เปิดตอนยังไม่มีไฟล์ = ตายอยู่ตรงนั้น
    จึงคั่นด้วยขั้น "เลือกไฟล์" ให้นำเข้าได้จากในเครื่องมือเลย */
@@ -71,7 +70,8 @@ function showView(v){
   const el = $('view-' + v);
   if (el) el.classList.add('active');
   document.body.classList.toggle('flow', FLOW_VIEWS.has(v));
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const tabV = v === 'libFolder' ? 'library' : v;      // เปิดโฟลเดอร์ในคลัง = ยังอยู่ tab คลัง
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === tabV));
   if (v === 'sign' && typeof Sig !== 'undefined' && Sig.fit) Sig.fit();
   if (v === 'wm' && typeof wmDraw === 'function') wmDraw();
   if (v === 'history' && typeof renderHistory === 'function') renderHistory();
@@ -88,8 +88,13 @@ function updateHeader(){
   $('tbSub').textContent = n === 0 ? 'ยังไม่มีหน้า'
     : (s ? n + ' หน้า · เลือก ' + s : n + ' หน้า');
   const files = new Set(App.pages.map(p => p.kind === 'pdf' ? p.pdf.srcId : p.id)).size;
-  $('homeSub').textContent = n === 0 ? 'ยังไม่มีเอกสาร'
+  $('homeSub').textContent = n === 0 ? 'ยังไม่มีเอกสาร · ไฟล์อยู่ในเครื่องคุณเท่านั้น'
     : n + ' หน้า · ' + files + ' ไฟล์';
+  $('resumeSub').textContent = n + ' หน้า · ' + files + ' ไฟล์ — แตะเพื่อเปิดดูและทำต่อ';
+  $('homeRecent').hidden = n === 0;
+  const tc = $('tabCount');
+  tc.hidden = n === 0; tc.textContent = n > 99 ? '99+' : n;
+  tc.parentElement.parentElement.setAttribute('aria-label', 'เอกสาร' + (n ? ' ' + n + ' หน้า' : ''));
   // แถวคำสั่งโผล่เฉพาะตอนเลือกหน้าไว้ (บอกจำนวนไปด้วย) — ไม่โชว์ปุ่มค้างไว้ให้สงสัยว่าใช้กับอะไร
   // แผงมีความสูงคงที่ (CSS) — ตอนยังไม่เลือกโชว์คำใบ้ท่าทางแทนแถวปุ่ม ตะแกรงจึงไม่ขยับตอนแตะ
   $('selPanel').style.display = n ? '' : 'none';
@@ -104,8 +109,7 @@ function updateHeader(){
 /* หน้าแรก: รายการหน้าล่าสุด (แถวแบบ design draft) */
 function renderHome(){
   const box = $('recentList');
-  const recent = App.pages.slice(-4).reverse();
-  $('recentHint').style.display = recent.length ? 'none' : 'block';
+  const recent = App.pages.slice(-2).reverse();
   box.innerHTML = recent.map(p => {
     const i = App.pages.indexOf(p) + 1;
     return '<div class="row" data-id="' + p.id + '">' +
@@ -133,6 +137,31 @@ function offerNextStep(title, sub, excludeView, extraBtnHtml){
     .map((t, i) => '<button class="btn ' + (i === 0 && !extraBtnHtml ? 'primary' : 'ghost') + '" data-ns="' + t.v + '">' + t.label + '</button>').join('')
     + '<button class="btn ghost" data-ns="stay">อยู่ตรงนี้ต่อ</button>';
   $('nextStep').classList.add('on');
+}
+
+/* ยืนยันในแอป (แทน confirm() ของเบราว์เซอร์): ปุ่มยืนยันบอกการกระทำจริง เช่น "ลบ 3 หน้า"
+   คืนค่า Promise<boolean> · แตะฉากหลัง/กด Esc = ยกเลิก · งานลบโฟกัสที่ปุ่มยกเลิกก่อน กันกดพลาด */
+function askConfirm(opt){
+  return new Promise(res => {
+    const sheet = $('confirmSheet'), ok = $('cfOk'), no = $('cfCancel');
+    $('cfTitle').textContent = opt.title;
+    $('cfBody').textContent = opt.body || '';
+    $('cfBody').style.display = opt.body ? '' : 'none';
+    ok.textContent = opt.ok || 'ตกลง';
+    ok.className = 'btn ' + (opt.danger ? 'destructive' : 'primary');
+    no.textContent = opt.cancel || 'ยกเลิก';
+    no.dataset.autofocus = opt.danger ? '1' : '';
+    ok.dataset.autofocus = opt.danger ? '' : '1';
+    const done = v => {
+      sheet.classList.remove('on');
+      ok.onclick = no.onclick = sheet.onclick = null;
+      res(v);
+    };
+    ok.onclick = () => done(true);
+    no.onclick = () => done(false);
+    sheet.onclick = e => { if (e.target === sheet) done(false); };
+    sheet.classList.add('on');
+  });
 }
 
 function escHtml(s){
@@ -576,12 +605,14 @@ async function rotateSelected(){
   const list = selectedPages();
   if (!list.length){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน', 3000); return; }
   busy(true, 'กำลังหมุน…');
-  for (const p of list){
-    p.rotate = (p.rotate + 90) % 360;
-    if (p.kind === 'img') await refreshPageRaster(p);
-    else await refreshThumb(p);
-  }
-  busy(false);
+  try {
+    for (const p of list){
+      p.rotate = (p.rotate + 90) % 360;
+      if (p.kind === 'img') await refreshPageRaster(p);
+      else await refreshThumb(p);
+    }
+  } catch(e){ console.error(e); toast('หมุนไม่สำเร็จ ลองใหม่อีกครั้ง', 3000); }
+  finally { busy(false); }
   renderGrid();
 }
 function rotateThumb(dataUrl, deg){
@@ -595,10 +626,11 @@ function rotateThumb(dataUrl, deg){
     im.src = dataUrl;
   });
 }
-function deleteSelected(){
+async function deleteSelected(){
   const n = App.sel.size;
   if (!n){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน', 3000); return; }
-  if (!confirm('ลบ ' + n + ' หน้าที่เลือก?')) return;
+  if (!await askConfirm({ title: 'ลบ ' + n + ' หน้าที่เลือก?', body: 'ลบแล้วกู้คืนไม่ได้ (ไฟล์ต้นฉบับในเครื่องคุณไม่ถูกลบ)',
+                          ok: 'ลบ ' + n + ' หน้า', danger: true })) return;
   App.pages = App.pages.filter(p => !App.sel.has(p.id));
   App.sel.clear();
   renderGrid();

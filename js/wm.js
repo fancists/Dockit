@@ -292,6 +292,7 @@ async function applyWatermark(){
   if (r.err){ toast(r.err); return; }
   const base = r.base;
 
+  const snap = snapOverlays(targets);      // ใช้ตอนกดย้อนกลับในโหมด "วางเอง" = ยกเลิก
   busy(true, WM.kind === 'stamp' ? 'กำลังคร่อมข้อความ…' : 'กำลังใส่ลายน้ำ…');
   try{
     for (const p of targets){
@@ -313,7 +314,7 @@ async function applyWatermark(){
 
   if (base.layout === 'free'){
     startOverlayPlacement(targets, base.slot, 'wm',
-      base.slot === 'stamp' ? 'วางตราคร่อม' : 'วางลายน้ำ');
+      base.slot === 'stamp' ? 'วางตราคร่อม' : 'วางลายน้ำ', snap);
     return;
   }
   wmDraw();

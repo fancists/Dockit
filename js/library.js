@@ -219,7 +219,9 @@ function wireLibrary(){
     }
     if (act && act.dataset.lact === 'del'){
       const cnt = (await libItems(id)).length;
-      if (!confirm('ลบโฟลเดอร์ "' + name + '"' + (cnt ? ' และไฟล์ข้างใน ' + cnt + ' ไฟล์' : '') + '?')) return;
+      if (!await askConfirm({ title: 'ลบโฟลเดอร์ “' + name + '”?',
+                              body: cnt ? 'ไฟล์ข้างใน ' + cnt + ' ไฟล์จะถูกลบด้วย ลบแล้วกู้คืนไม่ได้' : 'ลบแล้วกู้คืนไม่ได้',
+                              ok: 'ลบโฟลเดอร์', danger: true })) return;
       await libDeleteFolder(id); await renderLib();
       return;
     }
@@ -240,8 +242,9 @@ function wireLibrary(){
 
     if (Lib.pick){                       // โหมดเลือกไฟล์ไปใช้งาน
       busy(true, 'กำลังเปิดไฟล์…');
-      const file = await libItemFile(id);
-      busy(false);
+      let file = null;
+      try { file = await libItemFile(id); } catch(e){ console.error(e); }
+      finally { busy(false); }
       if (!file){ toast('ไม่พบไฟล์'); await renderLibItems(); return; }
       const cb = Lib.pick; exitLibPick();
       cb(file);
@@ -261,11 +264,11 @@ function wireLibrary(){
     const id = Lib.actId;
     if (k === 'use'){
       busy(true, 'กำลังเปิดไฟล์…');
-      const file = await libItemFile(id);
-      if (file){
-        await addFiles([file]);
-      }
-      busy(false);
+      try {
+        const file = await libItemFile(id);
+        if (file) await addFiles([file]);
+      } catch(e){ console.error(e); toast('เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง', 3500); }
+      finally { busy(false); }
       renderGrid();
       showView('pages');
       toast('เพิ่มเข้าหน้าเอกสารแล้ว');
@@ -273,7 +276,8 @@ function wireLibrary(){
       const n = prompt('เปลี่ยนชื่อไฟล์', Lib.actName);
       if (n && n.trim()){ await libRenameItem(id, n); await renderLibItems(); }
     } else if (k === 'del'){
-      if (!confirm('ลบ "' + Lib.actName + '" ออกจากคลัง?')) return;
+      if (!await askConfirm({ title: 'ลบ “' + Lib.actName + '” ออกจากคลัง?', body: 'ลบแล้วกู้คืนไม่ได้',
+                              ok: 'ลบออกจากคลัง', danger: true })) return;
       const delName = Lib.actName; await libDeleteItem(id); await renderLibItems(); toast('ลบ “' + delName + '” ออกจากคลังแล้ว');
     }
   });

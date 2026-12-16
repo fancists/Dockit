@@ -319,9 +319,11 @@ async function openScan(id){
     b.classList.toggle('on', b.dataset.mode === p.img.enh.mode));
   showView('scan');
   busy(true, 'กำลังเปิด…');
-  Scan.bm = await blobToBitmap(p.img.blob);
-  await drawScan();
-  busy(false);
+  try {
+    Scan.bm = await blobToBitmap(p.img.blob);
+    await drawScan();
+  } catch(e){ console.error(e); toast('เปิดรูปไม่สำเร็จ', 3000); }
+  finally { busy(false); }
 }
 
 async function drawScan(){

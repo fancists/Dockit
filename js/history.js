@@ -212,6 +212,7 @@ function wireHistPicker(){
     $('histPicker').classList.remove('on');
     if (!ids.length) return;
     busy(true, 'กำลังเปิดไฟล์…');
+    try {
     const list = await historyList();
     const files = [];
     for (const id of ids){
@@ -224,7 +225,8 @@ function wireHistPicker(){
       files.push(new File([blob], (meta && meta.name) || ('ไฟล์-' + id + ext), { type: blob.type }));
     }
     await addFiles(files);          // ประวัติมีทั้ง PDF และรูป (รูปติดบัตรส่งออก JPG/PNG ได้)
-    busy(false);
+    } catch(e){ console.error(e); toast('เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง', 3500); }
+    finally { busy(false); }
     if (App.view === 'home') renderHome();
     needFiles(App.view);
   });
@@ -245,7 +247,7 @@ function wireHistory(){
     }
   });
   $('btnHistClearAll').addEventListener('click', async () => {
-    if (!confirm('ลบไฟล์ในประวัติทั้งหมด?')) return;
+    if (!await askConfirm({ title: 'ลบไฟล์ที่เคยสร้างทั้งหมด?', body: 'ลบแล้วกู้คืนไม่ได้', ok: 'ลบทั้งหมด', danger: true })) return;
     await historyClear();
     renderHistory();
   });

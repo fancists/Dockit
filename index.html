@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d4a4f">
 <title>DocKit — จัดการเอกสาร</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -52,18 +52,36 @@
       <div class="sub" id="homeSub">ยังไม่มีเอกสาร</div>
     </div>
     <div class="scroll">
-      <div class="sec">เครื่องมือ</div>
+      <!-- มีเอกสารค้างอยู่ = โชว์ทางลัด "ทำต่อ" ไว้บนสุด (ซ่อนเมื่อยังไม่มีหน้า) -->
+      <div id="homeRecent" hidden>
+        <button class="resume" id="btnResume">
+          <span class="rs-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg></span>
+          <span class="rs-t"><b>ทำต่อกับเอกสารของคุณ</b><small id="resumeSub"></small></span>
+          <svg class="ic rs-go" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+        </button>
+        <div class="sec sec-row">
+          <span>หน้าล่าสุด</span>
+          <button class="lnk" id="lnkAllPages">ดูหน้าทั้งหมด</button>
+        </div>
+        <div class="list" id="recentList"></div>
+      </div>
+
+      <div class="sec">เพิ่มเอกสาร</div>
       <div class="tools">
         <button class="tool-tile" data-tool="scan">
           <span class="chip tint-cyan"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg></span>
           <span class="t">สแกนเอกสาร</span>
         </button>
         <button class="tool-tile" data-tool="combine">
-          <span class="chip tint-blue"><svg class="ic" viewBox="0 0 24 24"><use href="#i-combine"/></svg></span>
+          <span class="chip tint-cyan"><svg class="ic" viewBox="0 0 24 24"><use href="#i-combine"/></svg></span>
           <span class="t">รวมไฟล์ PDF</span>
         </button>
+      </div>
+
+      <div class="sec">แต่งและส่งออก</div>
+      <div class="tools">
         <button class="tool-tile" data-tool="wm">
-          <span class="chip tint-amber"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg></span>
+          <span class="chip tint-violet"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg></span>
           <span class="t">ลายน้ำ</span>
         </button>
         <button class="tool-tile" data-tool="sign">
@@ -83,33 +101,16 @@
       <div class="sec">เอกสารประจำตัว</div>
       <div class="tools">
         <button class="tool-tile" data-tool="photo">
-          <span class="chip tint-red"><svg class="ic" viewBox="0 0 24 24"><use href="#i-photo"/></svg></span>
+          <span class="chip tint-amber"><svg class="ic" viewBox="0 0 24 24"><use href="#i-photo"/></svg></span>
           <span class="t">รูปติดบัตร</span>
         </button>
         <button class="tool-tile" data-tool="idcard">
-          <span class="chip tint-blue"><svg class="ic" viewBox="0 0 24 24"><use href="#i-card"/></svg></span>
+          <span class="chip tint-amber"><svg class="ic" viewBox="0 0 24 24"><use href="#i-card"/></svg></span>
           <span class="t">สำเนาบัตร</span>
         </button>
       </div>
 
-      <div class="sec sec-row">
-        <span>หน้าล่าสุด</span>
-        <button class="lnk" id="lnkAllPages">ดูหน้าทั้งหมด</button>
-      </div>
-      <div class="list" id="recentList"></div>
-      <p class="hint" id="recentHint">ยังไม่มีหน้าเอกสาร — เริ่มที่ “สแกนเอกสาร” หรือ “รวมไฟล์ PDF”</p>
-
-      <div class="sec sec-row">
-        <span>คลังของฉัน</span>
-        <button class="lnk" id="lnkLibrary">เปิดคลัง</button>
-      </div>
-      <p class="hint" style="margin-top:0">เก็บเอกสารที่ใช้บ่อยไว้เป็นโฟลเดอร์ (สำเนาบัตร ทะเบียนบ้าน รูปหน้า-หลังบัตร) หยิบมาใช้ได้เลยไม่ต้องถ่ายใหม่</p>
-
-      <div class="sec sec-row">
-        <span>ไฟล์ที่เคยสร้าง</span>
-        <button class="lnk" id="lnkHistory">ดูไฟล์ที่เคยสร้าง</button>
-      </div>
-      <p class="hint" style="margin-top:0">ไฟล์ทุกอันที่กด “สร้างไฟล์/ส่งออก” เสร็จ จะถูกเก็บไว้ให้โหลดซ้ำได้ที่นี่</p>
+      <p class="foot-note">ไฟล์ทั้งหมดอยู่ในเครื่องของคุณ ไม่ถูกอัปโหลดไปที่ไหน<br><span id="appVer"></span></p>
     </div>
   </section>
 
@@ -170,7 +171,7 @@
   <!-- ================= SCAN ================= -->
   <section class="view" id="view-scan">
     <div class="flow-head">
-      <button class="back" data-back="pages"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="pages"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>แต่งภาพเอกสาร</h2>
     </div>
     <div class="stage">
@@ -201,7 +202,7 @@
   <!-- ================= WATERMARK ================= -->
   <section class="view" id="view-wm">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>ใส่ลายน้ำ</h2>
     </div>
     <div class="scroll">
@@ -215,10 +216,10 @@
           <button data-k="img">รูป / โลโก้</button>
         </div>
         <div id="wmTextBox">
-          <input type="text" id="wmText" class="inp" placeholder="เช่น สำเนาถูกต้อง" value="สำเนา">
+          <input type="text" id="wmText" class="inp" aria-label="ข้อความลายน้ำ" placeholder="เช่น สำเนาถูกต้อง" value="สำเนา">
         </div>
         <div id="wmStampBox" style="display:none">
-          <textarea id="wmStampText" class="inp" rows="3" placeholder="พิมพ์บรรทัดละข้อความ">สำเนาถูกต้อง
+          <textarea id="wmStampText" class="inp" aria-label="ข้อความตราคร่อม (บรรทัดละข้อความ)" rows="3" placeholder="พิมพ์บรรทัดละข้อความ">สำเนาถูกต้อง
 ใช้สำหรับสมัครงานเท่านั้น</textarea>
           <div class="chips" style="margin-top:10px">
             <button class="chip-btn" data-preset="สำเนาถูกต้อง|ใช้สำหรับสมัครงานเท่านั้น">สมัครงาน</button>
@@ -246,10 +247,10 @@
         <label class="sl"><span>ความจาง</span><input type="range" id="wmOpa" min="5" max="100" value="18"></label>
         <label class="sl"><span>องศา</span><input type="range" id="wmRot" min="-90" max="90" value="35"></label>
         <div class="row-color" id="wmColorRow">
-          <button class="sw" data-c="#8a8f98" style="background:#8a8f98"></button>
-          <button class="sw on" data-c="#c0392b" style="background:#c0392b"></button>
-          <button class="sw" data-c="#1e5fa8" style="background:#1e5fa8"></button>
-          <button class="sw" data-c="#111111" style="background:#111111"></button>
+          <button class="sw" data-c="#8a8f98" aria-label="สีเทา" style="background:#8a8f98"></button>
+          <button class="sw on" data-c="#c0392b" aria-label="สีแดง" style="background:#c0392b"></button>
+          <button class="sw" data-c="#1e5fa8" aria-label="สีน้ำเงิน" style="background:#1e5fa8"></button>
+          <button class="sw" data-c="#111111" aria-label="สีดำ" style="background:#111111"></button>
         </div>
       </div>
 
@@ -272,7 +273,7 @@
   <!-- ================= SIGNATURE ================= -->
   <section class="view" id="view-sign">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>ลายเซ็น</h2>
     </div>
     <div class="scroll">
@@ -309,7 +310,7 @@
   <!-- ================= PLACE SIGNATURE ================= -->
   <section class="view" id="view-place">
     <div class="flow-head">
-      <button class="back" id="placeBack" data-back="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" id="placeBack" data-back="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2 id="placeTitle">วางลายเซ็น</h2>
     </div>
     <div class="stage">
@@ -324,9 +325,9 @@
     </div>
     <div class="sheet">
       <div class="pager">
-        <button class="chip-btn round" id="btnPlacePrev"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+        <button class="chip-btn round" id="btnPlacePrev" aria-label="หน้าก่อนหน้า"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
         <span id="placeLbl"></span>
-        <button class="chip-btn round" id="btnPlaceNext"><svg class="ic" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
+        <button class="chip-btn round" id="btnPlaceNext" aria-label="หน้าถัดไป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
       </div>
       <div class="two">
         <button class="btn ghost danger" id="btnPlaceDel">ลบลายเซ็น</button>
@@ -338,7 +339,7 @@
   <!-- ================= PHOTO ID ================= -->
   <section class="view" id="view-photo">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>รูปติดบัตร</h2>
     </div>
     <div class="scroll">
@@ -355,11 +356,11 @@
       <div class="sec">พื้นหลัง</div>
       <div class="box">
         <div class="row-color" id="phBgRow">
-          <button class="sw on" data-c="#ffffff" style="background:#ffffff"></button>
-          <button class="sw" data-c="#3b6fd6" style="background:#3b6fd6"></button>
-          <button class="sw" data-c="#c62828" style="background:#c62828"></button>
-          <button class="sw" data-c="#d9dee6" style="background:#d9dee6"></button>
-          <button class="sw" data-c="" style="background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/12px 12px"></button>
+          <button class="sw on" data-c="#ffffff" aria-label="สีขาว" style="background:#ffffff"></button>
+          <button class="sw" data-c="#3b6fd6" aria-label="สีน้ำเงิน" style="background:#3b6fd6"></button>
+          <button class="sw" data-c="#c62828" aria-label="สีแดง" style="background:#c62828"></button>
+          <button class="sw" data-c="#d9dee6" aria-label="สีเทาอ่อน" style="background:#d9dee6"></button>
+          <button class="sw" data-c="" aria-label="พื้นหลังโปร่งใส" style="background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/12px 12px"></button>
           <label class="sw custom" id="phBgCustomLbl" title="เลือกสีเอง">
             <input type="color" id="phBgCustom" value="#ffffff">
           </label>
@@ -374,9 +375,9 @@
       <div class="box">
         <div class="radios" id="phSize"></div>
         <div class="mm-row" id="phSizeCustomRow" style="display:none">
-          <input type="number" class="inp" id="phSw" value="30" min="10" max="200" step="1">
+          <input type="number" class="inp" id="phSw" aria-label="ความกว้างรูป (มม.)" value="30" min="10" max="200" step="1">
           <span>×</span>
-          <input type="number" class="inp" id="phSh" value="40" min="10" max="200" step="1">
+          <input type="number" class="inp" id="phSh" aria-label="ความสูงรูป (มม.)" value="40" min="10" max="200" step="1">
           <span>มม.</span>
         </div>
       </div>
@@ -395,9 +396,9 @@
       <div class="box">
         <div class="radios" id="phPaper"></div>
         <div class="mm-row" id="phCustomRow" style="display:none">
-          <input type="number" class="inp" id="phCw" value="100" min="20" max="600" step="1">
+          <input type="number" class="inp" id="phCw" aria-label="ความกว้างกระดาษ (มม.)" value="100" min="20" max="600" step="1">
           <span>×</span>
-          <input type="number" class="inp" id="phCh" value="150" min="20" max="900" step="1">
+          <input type="number" class="inp" id="phCh" aria-label="ความสูงกระดาษ (มม.)" value="150" min="20" max="900" step="1">
           <span>มม.</span>
         </div>
         <label class="switch"><span>เส้นไกด์สำหรับตัด</span><input type="checkbox" id="phGuide" checked><i></i></label>
@@ -412,7 +413,7 @@
   <!-- ================= ID CARD ================= -->
   <section class="view" id="view-idcard">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>สำเนาบัตร หน้า-หลัง</h2>
     </div>
     <div class="scroll">
@@ -437,7 +438,7 @@
       <div class="sec">ข้อความคร่อมสำเนา</div>
       <div class="box">
         <label class="switch"><span>ใส่ข้อความคร่อม</span><input type="checkbox" id="idStamp" checked><i></i></label>
-        <textarea id="idLines" class="inp" rows="2">สำเนาถูกต้อง
+        <textarea id="idLines" class="inp" aria-label="ข้อความตราคร่อมสำเนาบัตร" rows="2">สำเนาถูกต้อง
 ใช้สำหรับสมัครงานเท่านั้น</textarea>
         <div class="chips">
           <button class="chip-btn" data-idp="สำเนาถูกต้อง|ใช้สำหรับสมัครงานเท่านั้น">สมัครงาน</button>
@@ -467,7 +468,7 @@
   <!-- ================= ปรับขอบบัตร ================= -->
   <section class="view" id="view-idcrop">
     <div class="flow-head">
-      <button class="back" data-back="idcard"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="idcard"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2 id="idCropTitle">ปรับขอบบัตร</h2>
     </div>
     <div class="stage">
@@ -489,7 +490,7 @@
   <!-- ================= REDACT ================= -->
   <section class="view" id="view-redactPick">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>ปกปิดข้อมูล</h2>
     </div>
     <div class="scroll">
@@ -508,20 +509,21 @@
 
   <section class="view" id="view-redact">
     <div class="flow-head">
-      <button class="back" data-back="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" id="rdBack" data-back="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>ปกปิดข้อมูล</h2>
     </div>
     <div class="stage"><div class="canvas-host"><canvas id="rdCv"></canvas></div></div>
     <div class="sheet">
       <div class="pager">
-        <button class="chip-btn round" id="btnRdPrev"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+        <button class="chip-btn round" id="btnRdPrev" aria-label="หน้าก่อนหน้า"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
         <span id="rdLbl"></span>
-        <button class="chip-btn round" id="btnRdNext"><svg class="ic" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
+        <button class="chip-btn round" id="btnRdNext" aria-label="หน้าถัดไป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
       </div>
       <div class="chips">
         <span id="rdCount" style="font-size:12.5px;color:var(--muted)"></span>
         <span class="grow"></span>
         <button class="chip-btn" id="rdFlat"><svg class="ic" viewBox="0 0 24 24"><use href="#i-image"/></svg>แปลงเป็นรูป</button>
+        <button class="chip-btn" id="btnRdUndo">เลิกทำ</button>
         <button class="chip-btn danger" id="btnRdDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบกล่อง</button>
       </div>
       <button class="btn primary" id="btnRdDone">เสร็จ</button>
@@ -531,12 +533,12 @@
   <!-- ================= EXPORT ================= -->
   <section class="view" id="view-export">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>ส่งออก PDF</h2>
     </div>
     <div class="scroll">
       <div class="box">
-        <input type="text" id="exName" class="inp" value="เอกสาร">
+        <input type="text" id="exName" class="inp" aria-label="ชื่อไฟล์" value="เอกสาร">
       </div>
       <div class="sec">ขนาดหน้า</div>
       <div class="box">
@@ -571,7 +573,7 @@
           <button data-fmt="full" class="on">หน้า 1 จาก 9</button>
           <button data-fmt="slash">1 / 9</button>
         </div>
-        <input type="text" id="exHeader" class="inp" placeholder="ข้อความหัวกระดาษ (เว้นว่างได้)">
+        <input type="text" id="exHeader" class="inp" aria-label="ข้อความหัวกระดาษ" placeholder="ข้อความหัวกระดาษ (เว้นว่างได้)">
       </div>
       <div class="sec">ส่งออกหน้าไหน</div>
       <div class="box">
@@ -591,7 +593,7 @@
   <!-- ================= LIBRARY: โฟลเดอร์ ================= -->
   <section class="view" id="view-library">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2 id="libTitle">คลังของฉัน</h2>
     </div>
     <div class="scroll">
@@ -611,7 +613,7 @@
   <!-- ================= LIBRARY: ไฟล์ในโฟลเดอร์ ================= -->
   <section class="view" id="view-libFolder">
     <div class="flow-head">
-      <button class="back" data-back="library"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="library"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2 id="libFolderTitle">โฟลเดอร์</h2>
     </div>
     <div class="scroll">
@@ -633,7 +635,7 @@
   <!-- ================= HISTORY ================= -->
   <section class="view" id="view-history">
     <div class="flow-head">
-      <button class="back" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2>ไฟล์ที่เคยสร้าง</h2>
     </div>
     <div class="scroll">
@@ -670,12 +672,14 @@
 </main>
 
 <nav id="tabs">
-  <button data-v="home" class="on"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg>หน้าแรก</button>
-  <button data-v="pages"><svg class="ic" viewBox="0 0 24 24"><use href="#i-files"/></svg>เอกสาร</button>
+  <button data-v="home" class="on"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></span>หน้าแรก</button>
+  <button data-v="pages"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg><span class="tab-badge" id="tabCount" hidden></span></span>เอกสาร</button>
+  <button data-v="library"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-files"/></svg></span>คลัง</button>
+  <button data-v="history"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg></span>ไฟล์ที่สร้าง</button>
 </nav>
 
 <!-- ขั้น "เลือกไฟล์" — ขึ้นทับเมื่อเปิดเครื่องมือที่ต้องมีหน้าเอกสารก่อน -->
-<div id="needFiles">
+<div id="needFiles" role="dialog" aria-modal="true" aria-labelledby="nfTitle">
   <div class="nf-card">
     <div class="empty-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg></div>
     <div class="nf-t" id="nfTitle">ยังไม่มีเอกสารให้ทำงานด้วย</div>
@@ -692,9 +696,9 @@
 </div>
 
 <!-- เมนูจัดการไฟล์ในคลัง (แตะไฟล์ในโหมดจัดการ) -->
-<div id="libAct">
+<div id="libAct" role="dialog" aria-modal="true" aria-labelledby="laTitle">
   <div class="nf-card">
-    <div class="nf-t">ไฟล์ในคลัง</div>
+    <div class="nf-t" id="laTitle">ไฟล์ในคลัง</div>
     <div class="nf-s" id="libActName"></div>
     <div class="nf-btns">
       <button class="btn primary" data-la="use">ใช้เป็นหน้าเอกสาร</button>
@@ -706,9 +710,9 @@
 </div>
 
 <!-- เลือกไฟล์จากประวัติมาเพิ่มเป็นหน้าเอกสาร (ใช้ตอน "รวมไฟล์ PDF" หรือเปิดไฟล์อื่นที่เคยสร้าง) -->
-<div id="histPicker">
+<div id="histPicker" role="dialog" aria-modal="true" aria-labelledby="hpTitle">
   <div class="nf-card">
-    <div class="nf-t">เลือกจากไฟล์ที่เคยสร้าง</div>
+    <div class="nf-t" id="hpTitle">เลือกจากไฟล์ที่เคยสร้าง</div>
     <div class="nf-s">เลือกได้หลายไฟล์ — จะถูกเพิ่มเป็นหน้าเอกสารต่อท้ายของเดิม</div>
     <div class="list" id="histPickList" style="max-height:44vh;overflow:auto;margin-bottom:14px;text-align:left"></div>
     <div class="nf-btns">
@@ -719,7 +723,7 @@
 </div>
 
 <!-- หลังทำเครื่องมือหนึ่งเสร็จ — ถามต่อว่าจะไปเครื่องมือไหนต่อ กันงงว่าทำต่อเนื่องยังไง -->
-<div id="nextStep">
+<div id="nextStep" role="dialog" aria-modal="true" aria-labelledby="nsTitle">
   <div class="nf-card">
     <div class="empty-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
     <div class="nf-t" id="nsTitle">เสร็จแล้ว</div>
@@ -728,8 +732,20 @@
   </div>
 </div>
 
-<div id="toast"></div>
-<div id="busy"><div class="spin"></div><div id="busyTxt">กำลังทำงาน…</div></div>
+<!-- ยืนยันการลบ/ออกโดยไม่บันทึก — แทน confirm() ของเบราว์เซอร์ ปุ่มบอกการกระทำจริง -->
+<div id="confirmSheet" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody">
+  <div class="nf-card">
+    <div class="nf-t" id="cfTitle"></div>
+    <div class="nf-s" id="cfBody"></div>
+    <div class="nf-btns">
+      <button class="btn destructive" id="cfOk"></button>
+      <button class="btn ghost" id="cfCancel">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="busy" role="status" aria-live="polite" aria-busy="true"><div class="spin"></div><div id="busyTxt">กำลังทำงาน…</div></div>
 
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>

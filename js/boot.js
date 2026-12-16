@@ -41,13 +41,19 @@ async function boot(){
   /* ---------- navigation ---------- */
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (b) showView(b.dataset.v);
+    if (!b) return;
+    if (b.dataset.v !== 'library') exitLibPick();      // ออกจากโหมดเลือกไฟล์จากคลัง ไม่ให้ค้างไปหน้าอื่น
+    showView(b.dataset.v);
   });
-  document.querySelectorAll('.back').forEach(b =>
-    b.addEventListener('click', () => showView(b.dataset.back)));
+  document.querySelectorAll('.back').forEach(b => {
+    if (b.id === 'placeBack') return;          // ปุ่มนี้ = ยกเลิกการวาง (ดู placeCancel)
+    if (b.id === 'rdBack') return;             // ปุ่มนี้ถามก่อนทิ้งกล่องที่วาด (ดู redactBack)
+    b.addEventListener('click', () => showView(b.dataset.back));
+  });
+  $('placeBack').onclick = placeCancel;
+  $('rdBack').onclick = redactBack;
   $('lnkAllPages').onclick = () => showView('pages');
-  $('lnkHistory').onclick = () => showView('history');
-  $('lnkLibrary').onclick = () => { exitLibPick(); showView('library'); };
+  $('btnResume').onclick = () => showView('pages');
   wireHistory();
   wireLibrary();
 
@@ -83,17 +89,21 @@ async function boot(){
     // ปิดกล่องนี้แล้วอยู่หน้าเดิมต่อ ไม่ต้องเด้งกลับหน้าแรก
     const stay = App.pages.length > 0;
     const b = e.target.closest('[data-nf]');
-    if (!b){ if (e.target.id === 'needFiles'){ $('needFiles').classList.remove('on'); if (!stay) showView('home'); } return; }
+    if (!b){
+      if (e.target.id === 'needFiles'){ $('needFiles').classList.remove('on'); _openScanAfterImport = false; if (!stay) showView('home'); }
+      return;
+    }
     const k = b.dataset.nf;
     $('needFiles').classList.remove('on');
+    // ธง "เปิดหน้าแต่งภาพหลังนำเข้า" มีผลเฉพาะทางถ่ายรูป/เลือกรูป — ยกเลิกหรือไปทางอื่น ต้องล้าง ไม่งั้นการเพิ่มรูปครั้งถัดไปจะเด้งเข้าหน้าแต่งภาพเอง
+    if (k !== 'cam' && k !== 'img') _openScanAfterImport = false;
     if (k === 'close'){ if (!stay) showView('home'); return; }
     if (k === 'hist'){ openHistPicker(); return; }
     if (k === 'lib'){
       const back = App.view;                    // เลือกเสร็จกลับมาที่เครื่องมือเดิม
       openLibPicker('เลือกไฟล์จากคลัง', async file => {
         busy(true, 'กำลังเปิดไฟล์…');
-        await addFiles([file]);
-        busy(false);
+        try { await addFiles([file]); } finally { busy(false); }
         renderGrid();
         showView(back === 'library' || back === 'libFolder' ? 'pages' : back);
         if (App.view === 'wm') wmDraw();
@@ -133,6 +143,34 @@ async function boot(){
     if (p && p.kind === 'img') openScan(p.id); else showView('pages');
   });
 
+  /* ---------- sheet (dialog): โฟกัสเข้า/คืน, Tab วนในกรอบ, Esc = ปิด (เทียบเท่าแตะฉากหลัง) ---------- */
+  ['needFiles', 'libAct', 'histPicker', 'nextStep', 'confirmSheet'].forEach(id => {
+    const el = $(id); let opener = null, open = false;
+    new MutationObserver(() => {
+      const on = el.classList.contains('on');
+      if (on && !open){
+        open = true; opener = document.activeElement;
+        setTimeout(() => {
+          const t = el.querySelector('[data-autofocus="1"]') || el.querySelector('button:not([disabled])');
+          if (t) t.focus();
+        }, 30);
+      } else if (!on && open){
+        open = false;
+        if (opener && opener.focus && document.contains(opener)) opener.focus();
+        opener = null;
+      }
+    }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Escape'){ e.preventDefault(); el.click(); return; }   // ตกถึงตัวจัดการ "แตะฉากหลัง" เดิม
+      if (e.key !== 'Tab') return;
+      const f = [...el.querySelectorAll('button:not([disabled]), input:not([disabled])')].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    });
+  });
+
   /* ---------- import ---------- */
   // snapshot the FileList first: clearing the input mutates it live, and the
   // import handlers are async -> they would iterate an already-emptied list
@@ -151,6 +189,7 @@ async function boot(){
   });
   imp('inCam', addImageFiles);
   imp('inImg', addImageFiles);
+  ['inCam', 'inImg'].forEach(id => $(id).addEventListener('cancel', () => { _openScanAfterImport = false; }));   // ปิดตัวเลือกไฟล์โดยไม่เลือก
   imp('inPdf', addPdfFiles);
 
   /* ---------- page ops ---------- */
@@ -192,10 +231,13 @@ async function boot(){
   };
   $('btnCropAuto').onclick = async () => {
     busy(true, 'กำลังหาขอบเอกสาร…');
-    const cv = mkCanvas(Scan.bm.width, Scan.bm.height);
-    cv.getContext('2d').drawImage(Scan.bm, 0, 0);
-    const c = autoCorners(cv);
-    busy(false);
+    let c = null;
+    try {
+      const cv = mkCanvas(Scan.bm.width, Scan.bm.height);
+      cv.getContext('2d').drawImage(Scan.bm, 0, 0);
+      c = autoCorners(cv);
+    } catch(e){ console.error(e); }
+    finally { busy(false); }
     if (!c){ toast('หาขอบเอกสารไม่เจอ ลากมุมเองได้เลย'); Scan.cropOn = true; await drawScan(); return; }
     Scan.corners = c; Scan.cropOn = true;
     await drawScan(); toast('ตัดขอบให้แล้ว ลากมุมปรับเพิ่มได้');
@@ -207,11 +249,15 @@ async function boot(){
   };
   $('btnScanDone').onclick = async () => {
     busy(true, 'กำลังบันทึก…');
-    commitCrop();
-    await refreshThumb(Scan.p);
-    if (Scan.bm && Scan.bm.close) Scan.bm.close();
-    Scan.bm = null;
-    busy(false);
+    try {
+      commitCrop();
+      await refreshThumb(Scan.p);
+      if (Scan.bm && Scan.bm.close) Scan.bm.close();
+      Scan.bm = null;
+    } catch(e){
+      console.error(e); toast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', 3500);
+      return;
+    } finally { busy(false); }
     renderGrid(); showView('pages');
     offerNextStep('บันทึกหน้านี้แล้ว', 'ทำอะไรต่อดี?', null,
       '<button class="btn primary" data-ns-action="scanMore">ถ่าย/เลือกเอกสารเพิ่ม</button>');
@@ -262,7 +308,7 @@ async function boot(){
     cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
     WM.imgUrl = cv.toDataURL('image/png');
     WM.imgRatio = cv.width / cv.height;
-    $('wmImgPrev').innerHTML = '<img src="' + WM.imgUrl + '">';
+    $('wmImgPrev').innerHTML = '<img alt="ตัวอย่างภาพลายน้ำที่เลือก" src="' + WM.imgUrl + '">';
     wmDraw();
   });
   $('btnWmApply').onclick = applyWatermark;
@@ -397,6 +443,7 @@ async function boot(){
   $('btnRdPrev').onclick = () => redactNav(-1);
   $('btnRdNext').onclick = () => redactNav(1);
   $('btnRdDel').onclick = redactDeleteSel;
+  $('btnRdUndo').onclick = redactUndo;
   $('rdFlat').onclick = redactFlatten;
   $('btnRdDone').onclick = redactDone;
 
@@ -432,6 +479,24 @@ async function boot(){
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !isLocal){
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+
+  // เลขเวอร์ชันท้ายหน้าแรก: อ่านจากชื่อ cache ของ service worker ที่ทำงานอยู่จริง แล้วเทียบกับ sw.js ล่าสุดบนเซิร์ฟเวอร์
+  // ผู้ใช้แจ้งว่า "แก้แล้วไม่เห็นเปลี่ยน" จะได้ดูได้ทันทีว่าติดเวอร์ชันเก่าหรือบั๊กจริง
+  (async () => {
+    const el = $('appVer');
+    if (isLocal){ el.textContent = 'โหมดทดสอบ (ไม่ใช้ cache)'; return; }
+    try {
+      await navigator.serviceWorker.ready;
+      const keys = (await caches.keys()).filter(k => /^dockit-v\d+$/.test(k));
+      if (!keys.length) return;
+      const run = keys.sort((a, b) => +a.slice(8) - +b.slice(8)).pop().slice(7);   // 'v23'
+      el.textContent = 'เวอร์ชัน ' + run;
+      if (!navigator.onLine) return;
+      const txt = await (await fetch('sw.js', { cache: 'no-store' })).text();
+      const m = txt.match(/const V = 'dockit-(v\d+)'/);
+      if (m && m[1] !== run) el.textContent += ' · มี ' + m[1] + ' แล้ว ปิดแอปแล้วเปิดใหม่เพื่ออัปเดต';
+    } catch(e){}
+  })();
 }
 
 document.addEventListener('DOMContentLoaded', boot);
