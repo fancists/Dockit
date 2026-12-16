@@ -46,7 +46,7 @@ const nextFrame = () => new Promise(r => setTimeout(r, 0));
 
 /* หน้าที่เป็น "flow" ซ่อนแท็บล่างและมีปุ่มย้อนกลับของตัวเอง (ตาม design draft) */
 const FLOW_VIEWS = new Set(['scan', 'wm', 'sign', 'place', 'photo', 'idcard', 'idcrop',
-                            'redactPick', 'redact', 'export', 'done']);   // คลัง/ประวัติ อยู่บน tab bar ไม่ใช่ flow
+                            'redactPick', 'redact', 'export', 'done', 'viewer']);   // คลัง/ประวัติ อยู่บน tab bar ไม่ใช่ flow
 
 /* เครื่องมือที่ทำงานกับหน้าเอกสาร — เปิดตอนยังไม่มีไฟล์ = ตายอยู่ตรงนั้น
    จึงคั่นด้วยขั้น "เลือกไฟล์" ให้นำเข้าได้จากในเครื่องมือเลย */
@@ -95,13 +95,20 @@ function updateHeader(){
   const tc = $('tabCount');
   tc.hidden = n === 0; tc.textContent = n > 99 ? '99+' : n;
   tc.parentElement.parentElement.setAttribute('aria-label', 'เอกสาร' + (n ? ' ' + n + ' หน้า' : ''));
-  // แถวคำสั่งโผล่เฉพาะตอนเลือกหน้าไว้ (บอกจำนวนไปด้วย) — ไม่โชว์ปุ่มค้างไว้ให้สงสัยว่าใช้กับอะไร
-  // แผงมีความสูงคงที่ (CSS) — ตอนยังไม่เลือกโชว์คำใบ้ท่าทางแทนแถวปุ่ม ตะแกรงจึงไม่ขยับตอนแตะ
-  $('selPanel').style.display = n ? '' : 'none';
-  $('selHint').style.display = (n && !s) ? '' : 'none';
+  // แถบล่าง: ปกติ = ปุ่มส่งออก · โหมดเลือก = คำสั่งของหน้าที่เลือก (ดู stage.js)
+  const sm = App.selMode;
+  $('selDock').hidden = !n;
+  $('dockMain').hidden = sm;
+  $('dockSel').hidden = !sm;
+  $('btnDockExport').textContent = 'ส่งออก PDF · ' + n + ' หน้า';
+  $('btnSelMode').textContent = sm ? 'เสร็จ' : 'เลือก';
+  $('btnSelMode').setAttribute('aria-pressed', sm ? 'true' : 'false');
+  $('btnSelMode').hidden = !n;
+  $('btnSelAll').hidden = !sm; $('btnSelNone').hidden = !sm;
+  $('pgBar').classList.toggle('selmode', sm);
   $('selActions').style.display = s ? '' : 'none';
   $('selTools').style.display = s ? '' : 'none';
-  $('selLabel').textContent = 'เลือกไว้ ' + s + ' หน้า';
+  $('selLabel').textContent = s ? 'เลือกไว้ ' + s + ' หน้า — ทำอะไรต่อ?' : 'แตะหน้าที่ต้องการเลือก';
   const one = s === 1 ? App.pages.find(p => App.sel.has(p.id)) : null;
   $('btnEdit').disabled = !(one && one.kind === 'img');
 }
@@ -443,10 +450,11 @@ async function refreshPageRaster(p){
 function renderGrid(){
   const g = $('grid');
   g.innerHTML = '';
+  g.classList.toggle('selmode', !!App.selMode);
   $('emptyHint').style.display = App.pages.length ? 'none' : 'block';
   App.pages.forEach((p, i) => {
     const d = document.createElement('div');
-    d.className = 'card' + (App.sel.has(p.id) ? ' sel' : '');
+    d.className = 'card' + (App.selMode && App.sel.has(p.id) ? ' sel' : '');
     d.dataset.id = p.id;
     const mk = n => '<b><svg class="ic" viewBox="0 0 24 24"><use href="#i-' + n + '"/></svg></b>';
     const marks = [];
@@ -499,6 +507,8 @@ function renderPickers(except){
       '<div class="pk' + (App.sel.has(p.id) ? ' on' : '') + '" data-pid="' + p.id + '">' +
       '<img src="' + (p.thumb || '') + '" alt=""><div class="n">' + (i + 1) + '</div></div>').join('');
   });
+  // พรีวิวหน้าใหญ่ของปกปิด/ส่งออก ตามหน้าที่แตะและ scope ล่าสุด (stage.js) — งานเก่าที่ยังวาดอยู่ถูกยกเลิกด้วย token
+  if (typeof renderPagePreview === 'function' && (App.view === 'redactPick' || App.view === 'export')) renderPagePreview(App.view);
 }
 
 function wirePickers(){
@@ -518,6 +528,7 @@ function wirePickers(){
       const el = e.target.closest('.pk');
       if (!el) return;
       const id = el.dataset.pid;
+      App.focus = id;                 // พรีวิวขึ้นหน้าที่เพิ่งแตะ
       if (App.sel.has(id)) App.sel.delete(id); else App.sel.add(id);
       el.classList.toggle('on', App.sel.has(id));
       updateHeader();
@@ -573,17 +584,8 @@ function attachGridGestures(){
       g.querySelectorAll('.card.over').forEach(c => c.classList.remove('over'));
       renderGrid();
     } else if (!_g.moved){
-      const p = App.pages.find(x => x.id === _g.id);
-      const now = Date.now();
-      if (_lastTap && _lastTap.id === _g.id && now - _lastTap.t < DBL_MS){
-        _lastTap = null;
-        toggleSel(_g.id);      // แตะแรกสลับการเลือกไปแล้ว — สลับกลับ ให้การเลือกเหมือนก่อนแตะสองครั้ง
-        if (p && p.kind === 'img') openScan(p.id);
-        else toast('แต่งภาพได้เฉพาะหน้าที่เป็นรูป หน้าจาก PDF แต่งไม่ได้', 2500);
-      } else {
-        _lastTap = { id: _g.id, t: now };
-        toggleSel(_g.id);
-      }
+      if (App.selMode) toggleSel(_g.id);
+      else openViewer(_g.id);       // แตะ = เปิดดูหน้านั้น (เลือกหลายหน้าต้องกด "เลือก" ก่อน)
     }
     _g = null;
   };

@@ -120,55 +120,73 @@
       <h1>เอกสาร</h1>
       <div class="sub" id="tbSub">ยังไม่มีหน้า</div>
     </div>
+    <!-- ตัวนำเข้าไฟล์ซ่อนไว้ — ถูกเรียกจากแผ่น "เพิ่มหน้าเอกสาร" (needFiles) ด้วย .click() -->
+    <div hidden>
+      <input type="file" accept="image/*" capture="environment" multiple id="inCam">
+      <input type="file" accept="image/*" multiple id="inImg">
+      <input type="file" accept="application/pdf" multiple id="inPdf">
+    </div>
     <div class="scroll">
-      <div class="chips" style="margin-bottom:10px">
-        <label class="chip-btn"><input type="file" accept="image/*" capture="environment" multiple hidden id="inCam"><svg class="ic" viewBox="0 0 24 24"><use href="#i-camera"/></svg>ถ่ายรูป</label>
-        <label class="chip-btn"><input type="file" accept="image/*" multiple hidden id="inImg"><svg class="ic" viewBox="0 0 24 24"><use href="#i-image"/></svg>คลังรูป</label>
-        <label class="chip-btn"><input type="file" accept="application/pdf" multiple hidden id="inPdf"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg>PDF</label>
+      <div class="pg-bar" id="pgBar">
+        <button class="chip-btn" id="btnAdd"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg>เพิ่มหน้า</button>
+        <span class="pg-gap"></span>
+        <button class="chip-btn quiet" id="btnSelAll" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg>เลือกหมด</button>
+        <button class="chip-btn quiet" id="btnSelNone" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-square"/></svg>ล้าง</button>
+        <button class="chip-btn" id="btnSelMode" aria-pressed="false">เลือก</button>
       </div>
-      <button class="pick" id="btnPickHist" style="width:100%;margin-bottom:14px">
-        <svg class="ic" viewBox="0 0 24 24"><use href="#i-files"/></svg>จากไฟล์ที่เคยสร้าง
-      </button>
-
-      <div class="chips" id="selBar" style="margin-bottom:10px">
-        <button class="chip-btn quiet" id="btnSelAll"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg>เลือกหมด</button>
-        <button class="chip-btn quiet" id="btnSelNone"><svg class="ic" viewBox="0 0 24 24"><use href="#i-square"/></svg>ล้างการเลือก</button>
-      </div>
-      <!-- แถวคำสั่ง โผล่เฉพาะตอนเลือกหน้าไว้ — ชัดกว่าโชว์ปุ่มเทาค้างไว้ และไม่ตกบรรทัดบนจอแคบ -->
-      <!-- แผงของหน้าที่เลือก: สูงคงที่เสมอ (.sel-panel min-height) — ตอนยังไม่เลือกใช้พื้นที่เดียวกันโชว์คำใบ้ท่าทาง
-           เดิมแตะหน้าแรกแล้วแถวปุ่มโผล่ ดันตะแกรงลง ~98px แตะที่สองของ "แตะสองครั้ง" เลยตกไปโดนปุ่ม/การ์ดอื่น -->
-      <div class="sel-panel" id="selPanel" style="display:none">
-      <p class="sel-hint" id="selHint">แตะเพื่อเลือก · แตะสองครั้งเพื่อแต่งภาพ · กดค้างแล้วลากเพื่อเรียงลำดับ</p>
-      <div class="chips" id="selActions" style="margin-bottom:8px;display:none">
-        <span class="sel-label" id="selLabel"></span>
-        <button class="chip-btn" id="btnEdit" title="แต่งภาพได้ทีละหน้าที่เป็นรูป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
-        <button class="chip-btn" id="btnRot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
-        <button class="chip-btn danger" id="btnDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
-      </div>
-
-      <!-- ส่งหน้าที่เลือกไปทำต่อ — เดิมเลือกแล้วทำได้แค่หมุน/ลบ ดูเหมือนเลือกไปแล้วไม่มีอะไรต่อ
-           ทั้งที่ App.sel เป็นตัวเดียวกับ "เลือกหน้า" ในเครื่องมือ แค่ไม่มีทางไปจากหน้านี้
-           ปุ่มพวกนี้ตั้ง scope ของเครื่องมือเป็น "เลือกหน้า" ให้เลย ไม่ต้องไปกดเองอีกรอบ -->
-      <div class="chips tight" id="selTools" style="margin-bottom:14px;display:none">
-        <button class="chip-btn" data-selgo="wm"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>ลายน้ำ</button>
-        <button class="chip-btn" data-selgo="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
-        <button class="chip-btn" data-selgo="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
-        <button class="chip-btn" data-selgo="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
-      </div>
-      </div>
-
       <div id="grid" class="grid"></div>
 
       <div class="empty" id="emptyHint">
         <div class="empty-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg></div>
         <p class="empty-t">ยังไม่มีเอกสาร</p>
-        <p class="empty-s">ถ่ายรูป เลือกรูปในเครื่อง หรือเปิดไฟล์ PDF</p>
-        <p class="empty-s">แตะเพื่อเลือก · แตะสองครั้งเพื่อแต่งภาพ · กดค้างแล้วลากเพื่อเรียงลำดับ</p>
+        <p class="empty-s">กด “เพิ่มหน้า” เพื่อถ่ายรูป เลือกรูปในเครื่อง หรือเปิดไฟล์ PDF</p>
+      </div>
+    </div>
+    <!-- แถบล่างติดขอบ: ปกติ = ปุ่มส่งออกปุ่มเดียว · โหมดเลือก = คำสั่งของหน้าที่เลือก
+         ไม่ลอย ไม่ทับตะแกรง (เป็นลูกของ view แบบ flex อยู่เหนือแท็บล่าง) -->
+    <div class="dock" id="selDock" hidden>
+      <div class="dock-main" id="dockMain">
+        <button class="btn primary" id="btnDockExport">ส่งออก PDF</button>
+      </div>
+      <div class="dock-sel" id="dockSel" hidden>
+        <div class="sel-label" id="selLabel"></div>
+        <div class="chips tight dock-row" id="selActions">
+          <button class="chip-btn" id="btnEdit" title="แต่งภาพได้ทีละหน้าที่เป็นรูป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
+          <button class="chip-btn" id="btnRot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
+          <button class="chip-btn danger" id="btnDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
+        </div>
+        <div class="chips tight dock-row" id="selTools">
+          <button class="chip-btn" data-selgo="wm"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>ลายน้ำ</button>
+          <button class="chip-btn" data-selgo="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
+          <button class="chip-btn" data-selgo="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
+          <button class="chip-btn" data-selgo="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= SCAN ================= -->
+  <!-- ตัวดูหน้าเอกสารเต็มจอ — แตะหน้าในตะแกรงเปิดที่นี่ · ปุ่มแถบล่างทำงานกับ "หน้าที่กำลังดู" -->
+  <section class="view" id="view-viewer">
+    <div class="flow-head">
+      <button class="back" aria-label="ย้อนกลับ" data-back="pages"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <h2 id="vwTitle">หน้า</h2>
+    </div>
+    <div class="vw-stage" id="vwStage">
+      <canvas id="vwCv" aria-label="หน้าเอกสาร"></canvas>
+      <button class="vw-nav prev" id="vwPrev" aria-label="หน้าก่อนหน้า"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button class="vw-nav next" id="vwNext" aria-label="หน้าถัดไป"><svg class="ic" viewBox="0 0 24 24" style="transform:scaleX(-1)"><use href="#i-left"/></svg></button>
+    </div>
+    <div class="vw-bar" id="vwBar">
+      <button class="chip-btn" data-vw="edit"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
+      <button class="chip-btn" data-vw="rot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
+      <button class="chip-btn" data-vw="wm"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>ลายน้ำ</button>
+      <button class="chip-btn" data-vw="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
+      <button class="chip-btn" data-vw="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
+      <button class="chip-btn" data-vw="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
+      <button class="chip-btn danger" data-vw="del"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
+    </div>
+  </section>
+
   <section class="view" id="view-scan">
     <div class="flow-head">
       <button class="back" aria-label="ย้อนกลับ" data-back="pages"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
@@ -760,6 +778,7 @@
 <script src="js/history.js"></script>
 <script src="js/library.js"></script>
 <script src="js/persist.js"></script>
+<script src="js/stage.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

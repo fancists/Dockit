@@ -42,13 +42,19 @@ async function boot(){
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    App.retTo = null;
     if (b.dataset.v !== 'library') exitLibPick();      // ออกจากโหมดเลือกไฟล์จากคลัง ไม่ให้ค้างไปหน้าอื่น
     showView(b.dataset.v);
   });
   document.querySelectorAll('.back').forEach(b => {
     if (b.id === 'placeBack') return;          // ปุ่มนี้ = ยกเลิกการวาง (ดู placeCancel)
     if (b.id === 'rdBack') return;             // ปุ่มนี้ถามก่อนทิ้งกล่องที่วาด (ดู redactBack)
-    b.addEventListener('click', () => showView(b.dataset.back));
+    b.addEventListener('click', () => {
+      // เครื่องมือที่เปิดจากตัวดู/แถบล่างของเอกสาร ย้อนกลับไปที่เดิม ไม่ใช่หน้าแรก
+      const to = (b.dataset.back === 'home' && App.retTo) ? App.retTo : b.dataset.back;
+      App.retTo = null;
+      showView(to);
+    });
   });
   $('placeBack').onclick = placeCancel;
   $('rdBack').onclick = redactBack;
@@ -56,6 +62,7 @@ async function boot(){
   $('btnResume').onclick = () => showView('pages');
   wireHistory();
   wireLibrary();
+  wireStage();
 
   /* ---------- home tiles ---------- */
   // ผูกกับทั้งหน้าแรก ไม่ใช่แค่ .tools อันแรก เพราะตอนนี้มีสองกลุ่ม (เครื่องมือทั่วไป / เอกสารประจำตัว)
@@ -112,7 +119,6 @@ async function boot(){
     }
     $(k === 'cam' ? 'inCam' : k === 'img' ? 'inImg' : 'inPdf').click();
   });
-  $('btnPickHist').onclick = openHistPicker;
   wireHistPicker();
 
   // ทางออกฉุกเฉิน: ถ้าสปินเนอร์ค้างเพราะอะไรก็ตาม แตะค้าง 2 วิเพื่อปิดเอง ไม่ต้องลบแอปทิ้ง
@@ -195,15 +201,11 @@ async function boot(){
   /* ---------- page ops ---------- */
   // ส่งหน้าที่เลือกไปทำต่อที่เครื่องมือ พร้อมตั้ง scope เป็น "เลือกหน้า" ให้เลย
   // (ปกปิดข้อมูลเข้าที่หน้า redactPick ไม่ใช่ redact — ที่นั่นคือหน้าเลือกหน้า)
-  const SCOPE_SEG = { wm: 'wmScopeSeg', sign: 'sigScopeSeg',
-                      redactPick: 'rdScopeSeg', export: 'exScopeSeg' };
   $('selTools').addEventListener('click', e => {
     const b = e.target.closest('[data-selgo]');
     if (!b) return;
     if (!App.sel.size){ toast('ยังไม่ได้เลือกหน้า แตะหน้าที่ต้องการก่อน', 3000); return; }
-    const v = b.dataset.selgo;
-    selectSeg(SCOPE_SEG[v], 'sel');
-    showView(v);              // showView เรียก renderPickers()/wmDraw() ให้อยู่แล้ว
+    goTool(b.dataset.selgo, selectedPages().map(p => p.id));   // ตั้ง scope = เลือกหน้า + จำว่ามาจากไหน (stage.js)
   });
 
   $('btnSelAll').onclick = () => { App.pages.forEach(p => App.sel.add(p.id)); renderGrid(); };

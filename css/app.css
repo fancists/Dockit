@@ -485,3 +485,40 @@ input[type=range]{height:32px;margin:0}
     transition-duration:.01ms !important;scroll-behavior:auto !important}
   .spin{animation-duration:1.6s !important;animation-iteration-count:infinite !important}
 }
+
+/* ---------- แท็บเอกสาร: แถบบน + แถบล่าง (dock) + ตัวดูหน้า + พรีวิวในเครื่องมือ ---------- */
+.pg-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pg-gap{flex:1}
+.pg-bar .chip-btn[hidden]{display:none}
+.pg-bar #btnSelMode[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+/* โหมดเลือก: การ์ดที่ยังไม่เลือกมีวงกลมว่างให้เห็นว่าแตะเพื่อเลือกได้ */
+.grid.selmode .card:not(.sel)::before{
+  content:"";position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;
+  border:2px solid #fff;background:rgba(0,0,0,.18);z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+
+.dock{flex-shrink:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px 10px}
+.dock[hidden],.dock-main[hidden],.dock-sel[hidden]{display:none}
+.dock-main .btn{width:100%}
+.dock-sel .sel-label{margin:0 0 6px;font-size:13px}
+.dock-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.dock-row .chip-btn{flex-shrink:0}
+.dock-row:last-child{margin-bottom:0}
+
+#view-viewer{background:var(--bg)}
+.vw-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-y}
+.vw-stage canvas{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.vw-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
+.vw-nav.prev{left:6px}.vw-nav.next{right:6px}
+.vw-nav[hidden]{display:none}
+.vw-nav .ic{width:18px;height:18px}
+.vw-bar{flex-shrink:0;display:flex;gap:6px;overflow-x:auto;padding:10px 16px calc(12px + var(--safeb));background:var(--surface);border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.vw-bar .chip-btn{flex-shrink:0;padding:8px 12px 8px 10px;font-size:12.5px}
+
+.pvw{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 14px}
+.pvw[hidden]{display:none}
+.pvw canvas{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 12px rgba(0,0,0,.07);max-width:100%}
+.pvw-cap{font-size:12.5px;color:var(--muted)}
+.pg-bar .chip-btn{white-space:nowrap;flex-shrink:0}
+.pg-bar.selmode #btnAdd{display:none}      /* โหมดเลือก: ซ่อน "เพิ่มหน้า" ให้แถวเดียวพอดีจอ 390px */
+.vw-bar{flex-wrap:wrap;justify-content:center;overflow:visible}   /* 7 ปุ่ม ลง 2 แถว เห็นครบ ไม่ต้องเลื่อนหาปุ่มที่ซ่อน */
