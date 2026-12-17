@@ -273,7 +273,7 @@ async function boot(){
     $('wmStampBox').style.display = WM.kind === 'stamp' ? '' : 'none';
     $('wmImgBox').style.display   = WM.kind === 'img'   ? '' : 'none';
     $('wmColorRow').style.display = WM.kind === 'img'   ? 'none' : '';
-    $('btnWmApply').textContent   = WM.kind === 'stamp' ? 'ใส่ตราคร่อมสำเนา' : 'ใส่ลายน้ำ';
+    updateScopeUI();              // ปุ่มหลักของลายน้ำเปลี่ยนตามโหมด (ตาราง TOOLS)
     // ตราคร่อมต้องอ่านออก ลายน้ำต้องจาง — สลับค่าตั้งต้นให้ตามโหมด
     if (WM.kind === 'stamp'){
       $('wmOpa').value = 92; $('wmRot').value = 0; $('wmSize').value = 90;

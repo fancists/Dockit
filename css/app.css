@@ -24,6 +24,9 @@
   --t-green:oklch(0.58 0.1 150);
   --t-red:oklch(0.6 0.15 30);
 
+  --go-bg:oklch(0.955 0.03 190);     /* พื้นปุ่ม "ส่งต่อไปเครื่องมือ" (แยกจากปุ่มแก้ไขหน้า) */
+  --go-line:oklch(0.86 0.05 190);
+
   --r-s:10px; --r-m:12px; --r:14px; --r-l:16px; --r-xl:18px; --r-pill:999px;
   --safeb:env(safe-area-inset-bottom,0px);
   --safet:env(safe-area-inset-top,0px);
@@ -536,3 +539,28 @@ input[type=range]{height:32px;margin:0}
 .vs.on{border-color:var(--accent);opacity:1;box-shadow:0 0 0 1px var(--accent)}
 .vs:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
 .chips.tight .chip-btn,.dock-row .chip-btn{min-width:44px;justify-content:center}   /* "ลบ" สั้น กว้างไม่ถึง 44px */
+
+/* ---------- ตารางเครื่องมือ: ปุ่มส่งต่อ (.go) แยกจากปุ่มแก้ไขหน้า ---------- */
+.chip-btn.go{background:var(--go-bg);border-color:var(--go-line);color:var(--brand)}
+.chip-btn.go:active{background:var(--go-line)}
+.dock-sep{flex:0 0 1px;align-self:stretch;margin:6px 4px;background:var(--line)}
+.go-group{display:inline-flex;gap:6px;flex-shrink:0}
+.dock-row{align-items:center}
+
+/* ตัวดู: แถวแก้ไขหน้า (เบา) + กริดส่งต่อ 4 ช่อง (ไอคอนเหนือชื่อ) */
+.vw-bar{display:block;overflow:visible;padding:10px 14px calc(12px + var(--safeb))}
+.vw-edit{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.vw-go{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.vw-go .chip-btn{flex-direction:column;gap:3px;padding:8px 2px 7px;border-radius:var(--r);min-height:56px;justify-content:center;
+  font-size:12px;line-height:1.25;text-align:center}
+.vw-go .chip-btn .ic{width:19px;height:19px}
+
+/* ขอบเขตงาน: บรรทัดสรุป + "เปลี่ยน" */
+.scope-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;
+  padding:6px 6px 6px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill)}
+.scope-t{font-size:13.5px;font-weight:700;color:var(--brand);min-width:0}
+.scope-t.warn{color:var(--t-red)}
+.scope-row .chip-btn{flex-shrink:0;min-height:36px;padding:6px 14px}
+.scope-panel{margin:-4px 0 12px}
+.scope-panel[hidden]{display:none}
+.scope-panel .sec{margin-top:4px}

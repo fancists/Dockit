@@ -80,6 +80,7 @@ function showView(v){
   if (v === 'home' && typeof exitLibPick === 'function') exitLibPick();
   if (v === 'home') renderHome();
   renderPickers();
+  if (typeof scopeAutoOpen === 'function' && TOOL_BY_VIEW[v]) scopeAutoOpen(v);
   needFiles(v);
 }
 
@@ -129,14 +130,23 @@ function renderHome(){
   }).join('');
   updateHeader();
 }
+/* ---------- ตารางเครื่องมือ — ชื่อ/ไอคอน/หน้าจอ/ปุ่มหลัก "ที่เดียว" ----------
+   ทุกที่ที่โชว์เครื่องมือ (ไทล์หน้าแรก, แถบล่างของเอกสาร, ตัวดู, แผ่น "ทำอะไรต่อดี", หัวหน้า, ปุ่มหลัก)
+   อ่านจากที่นี่ ชื่อจึงตรงกันโดยโครงสร้าง — เพิ่ม/เปลี่ยนชื่อเครื่องมือ แก้ที่นี่ที่เดียว
+   key = ค่า data-tool บนหน้าแรก · view = id ของหน้าจอ (view-xxx) · seg = ปุ่มสลับ "ทุกหน้า/เฉพาะที่เลือก"
+   verb = ข้อความปุ่มหลัก (ฟังก์ชัน เพราะลายน้ำเปลี่ยนตามโหมด) */
+const TOOLS = {
+  wm:     { label: 'ลายน้ำ',      icon: 'drop',   view: 'wm',         seg: 'wmScopeSeg',  btn: 'btnWmApply',  verb: () => (typeof WM !== 'undefined' && WM.kind === 'stamp') ? 'ใส่ตราคร่อมสำเนา' : 'ใส่ลายน้ำ' },
+  sign:   { label: 'ลายเซ็น',     icon: 'pen',    view: 'sign',       seg: 'sigScopeSeg', btn: 'btnSigPlace', verb: () => 'วางลายเซ็น' },
+  redact: { label: 'ปกปิดข้อมูล', icon: 'eyeoff', view: 'redactPick', seg: 'rdScopeSeg',  btn: 'btnRdStart',  verb: () => 'เริ่มปกปิด' },
+  export: { label: 'ส่งออก PDF',  icon: 'down',   view: 'export',     seg: 'exScopeSeg',  btn: 'btnExport',   verb: () => 'สร้าง PDF' }
+};
+const TOOL_BY_VIEW = {};
+Object.values(TOOLS).forEach(t => { TOOL_BY_VIEW[t.view] = t; });
+
 /* ---------- "ทำอะไรต่อดี?" — โผล่หลังใส่ลายน้ำ/ลายเซ็น/ปกปิดข้อมูลเสร็จ
    กันงงว่าจะไปเครื่องมือถัดไปยังไง (ต้องกลับหน้าแรกเองทุกรอบ) ---------- */
-const NEXT_STEP_TOOLS = [
-  { v: 'wm', label: 'ใส่ลายน้ำ' },
-  { v: 'sign', label: 'ลายเซ็น' },
-  { v: 'redactPick', label: 'ปกปิดข้อมูล' },
-  { v: 'export', label: 'ส่งออก PDF' }
-];
+const NEXT_STEP_TOOLS = Object.values(TOOLS).map(t => ({ v: t.view, label: t.label }));
 function offerNextStep(title, sub, excludeView, extraBtnHtml){
   $('nsTitle').textContent = title;
   $('nsSub').textContent = sub;
@@ -513,6 +523,7 @@ function renderPickers(except){
       '<img src="' + (p.thumb || '') + '" alt=""><div class="n">' + (i + 1) + '</div></div>').join('');
   });
   // พรีวิวหน้าใหญ่ของปกปิด/ส่งออก ตามหน้าที่แตะและ scope ล่าสุด (stage.js) — งานเก่าที่ยังวาดอยู่ถูกยกเลิกด้วย token
+  if (typeof updateScopeUI === 'function') updateScopeUI();
   if (typeof renderPagePreview === 'function' && (App.view === 'redactPick' || App.view === 'export')) renderPagePreview(App.view);
 }
 

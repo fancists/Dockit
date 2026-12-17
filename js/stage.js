@@ -8,7 +8,8 @@ App.focus = null;        // id หน้าที่พรีวิวอยู�
 App.vw = null;           // id หน้าที่ตัวดูเปิดอยู่
 App.retTo = null;        // ปุ่มย้อนกลับของเครื่องมือกลับไปที่นี่แทนหน้าแรก (ตั้งตอนมาจากตัวดู/แถบล่าง)
 
-const SCOPE_SEG_OF = { wm: 'wmScopeSeg', sign: 'sigScopeSeg', redactPick: 'rdScopeSeg', export: 'exScopeSeg' };
+const SCOPE_SEG_OF = {};
+Object.values(TOOLS).forEach(t => { SCOPE_SEG_OF[t.view] = t.seg; });   // จากตารางเครื่องมือ (core.js)
 
 /* วาดหน้าหนึ่งลงแคนวาสแบบคม (× DPR) ภายในกรอบ maxW × maxH · คืน false ถ้าถูกแทนที่ด้วยงานใหม่ก่อนเสร็จ */
 async function drawPageInto(cv, p, maxW, maxH, token, tokenKey){
@@ -48,8 +49,7 @@ async function renderPagePreview(v){
   const p = pvwTarget(v), cap = box.querySelector('.pvw-cap'), cv = box.querySelector('canvas');
   box.hidden = !p;
   if (!p) return;
-  const list = scopePages(pvwScope(v));
-  cap.textContent = 'หน้า ' + (App.pages.indexOf(p) + 1) + ' · จะทำงานกับ ' + list.length + ' หน้า';
+  cap.textContent = 'หน้า ' + (App.pages.indexOf(p) + 1) + ' จาก ' + App.pages.length;
   const tok = ++_pvTok;
   try {
     const maxW = Math.min(window.innerWidth - 40, 420);
@@ -120,6 +120,9 @@ function goTool(v, ids){
 
 function wireStage(){
   ['redactPick', 'export'].forEach(mountPreview);
+  renderToolChips();
+  mountScopeRows();
+  updateScopeUI();
 
   /* โหมดเลือก */
   const openAdd = () => {
@@ -183,4 +186,78 @@ function setSelMode(on){
   App.selMode = !!on;
   App.sel.clear();
   renderGrid();
+}
+
+/* ---------- UI ที่สร้างจากตารางเครื่องมือ (TOOLS ใน core.js) ---------- */
+const icoHtml = n => '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + n + '"/></svg>';
+function renderToolChips(){
+  // แถบล่างของเอกสาร + ตัวดู: ปุ่ม "ส่งต่อไปเครื่องมือ" (สไตล์ .go แยกจากปุ่มแก้ไขหน้า)
+  $('dockGo').innerHTML = Object.values(TOOLS).map(t =>
+    '<button class="chip-btn go" data-selgo="' + t.view + '">' + icoHtml(t.icon) + ' ' + t.label + '</button>').join('');
+  $('vwGo').innerHTML = Object.values(TOOLS).map(t =>
+    '<button class="chip-btn go" data-vw="' + t.view + '">' + icoHtml(t.icon) + '<span>' + t.label + '</span></button>').join('');
+  // ไทล์หน้าแรก + หัวหน้าเครื่องมือ อ่านชื่อจากตารางเดียวกัน
+  Object.entries(TOOLS).forEach(([key, t]) => {
+    const tile = document.querySelector('.tool-tile[data-tool="' + key + '"] .t');
+    if (tile) tile.textContent = t.label;
+    const h = document.querySelector('#view-' + t.view + ' .flow-head h2');
+    if (h) h.textContent = t.label;
+  });
+}
+
+/* ---------- ขอบเขตงาน: บรรทัดสรุป + ปุ่ม "เปลี่ยน" (แทนกล่องเลือกหน้าที่กินที่ใต้จอ) ----------
+   ย้าย "หัวข้อ + กล่อง" เดิมเข้า panel ที่พับไว้ (ย้าย DOM เดิม ไม่สร้างใหม่ — listener/ID เดิมใช้ต่อได้)
+   ปุ่มหลักบอกจำนวนหน้าที่จะถูกทำ เช่น "ใส่ลายน้ำ · 4 หน้า" */
+function mountScopeRows(){
+  Object.values(TOOLS).forEach(t => {
+    const view = $('view-' + t.view), seg = $(t.seg), sc = view && view.querySelector('.scroll');
+    if (!sc || !seg || sc.querySelector('.scope-row')) return;
+    const box = seg.closest('.box'), head = box && box.previousElementSibling;
+    const row = document.createElement('div');
+    row.className = 'scope-row';
+    row.dataset.tool = t.view;
+    row.innerHTML = '<span class="scope-t" role="status"></span>' +
+      '<button class="chip-btn quiet" aria-expanded="false">เปลี่ยน</button>';
+    const panel = document.createElement('div');
+    panel.className = 'scope-panel'; panel.hidden = true;
+    if (head && head.classList.contains('sec')) panel.appendChild(head);
+    panel.appendChild(box);
+    const anchor = sc.querySelector('.pvw, .stage');
+    if (anchor) anchor.after(row); else sc.insertBefore(row, sc.firstChild);
+    row.after(panel);
+    row.querySelector('button').onclick = () => setScopePanel(row, panel.hidden);
+  });
+}
+function setScopePanel(row, open){
+  const panel = row.nextElementSibling;
+  panel.hidden = !open;
+  const b = row.querySelector('button');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? 'ปิด' : 'เปลี่ยน';
+}
+function scopeAutoOpen(v){          // เปิดเครื่องมือโดยยังไม่ได้เลือกหน้า (ขอบเขต = เฉพาะที่เลือก) → กางตัวเลือกให้เลือกเลย
+  const row = document.querySelector('.scope-row[data-tool="' + v + '"]');
+  if (!row) return;
+  const t = TOOL_BY_VIEW[v];
+  setScopePanel(row, segScope(t.seg) === 'sel' && !App.sel.size && App.pages.length > 0);
+}
+function updateScopeUI(){
+  Object.values(TOOLS).forEach(t => {
+    const row = document.querySelector('.scope-row[data-tool="' + t.view + '"]');
+    if (!row) return;
+    const scope = segScope(t.seg), n = scopePages(scope).length, total = App.pages.length;
+    const txt = !total ? 'ยังไม่มีหน้า'
+      : scope === 'all' ? (total === 1 ? 'ใช้กับหน้านี้' : 'ใช้กับทุกหน้า · ' + total + ' หน้า')
+      : n ? 'ใช้กับ ' + n + ' หน้าที่เลือก' : 'ยังไม่ได้เลือกหน้า';
+    const el = row.querySelector('.scope-t');
+    el.textContent = txt;
+    el.classList.toggle('warn', total > 0 && n === 0);
+    const b = $(t.btn);
+    if (b) b.textContent = t.verb() + (n ? ' · ' + n + ' หน้า' : '');
+  });
+  // ตัวอย่างเลขหน้าในหน้าส่งออก ใช้จำนวนจริง (เดิมตายตัว "จาก 9")
+  const n = scopePages(segScope('exScopeSeg')).length || App.pages.length || 1;
+  document.querySelectorAll('#exNoFmt button').forEach(b => {
+    b.textContent = b.dataset.fmt === 'full' ? 'หน้า 1 จาก ' + n : '1 / ' + n;
+  });
 }

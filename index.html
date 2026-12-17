@@ -153,13 +153,12 @@
         <div class="sel-label" id="selLabel"></div>
         <!-- แถวเดียวเลื่อนข้างได้ (เดิม 2 แถว สูง 145px กินจอเล็ก) · จำนวนที่เลือกอยู่ที่หัวหน้า -->
         <div class="chips tight dock-row" id="selTools">
-          <button class="chip-btn" id="btnEdit" title="แต่งภาพได้ทีละหน้าที่เป็นรูป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
-          <button class="chip-btn" id="btnRot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
-          <button class="chip-btn" data-selgo="wm"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>ลายน้ำ</button>
-          <button class="chip-btn" data-selgo="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
-          <button class="chip-btn" data-selgo="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
-          <button class="chip-btn" data-selgo="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
-          <button class="chip-btn danger" id="btnDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ลบ</button>
+          <!-- กลุ่มแก้ไขหน้า (ลูกอยู่ในหน้านี้) · เส้นคั่น · กลุ่มส่งต่อไปเครื่องมือ (สร้างจาก TOOLS ใน core.js) -->
+          <button class="chip-btn" id="btnEdit" title="แต่งภาพได้ทีละหน้าที่เป็นรูป"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg> แต่งภาพ</button>
+          <button class="chip-btn" id="btnRot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg> หมุน</button>
+          <button class="chip-btn danger" id="btnDel"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg> ลบ</button>
+          <i class="dock-sep" aria-hidden="true"></i>
+          <span class="go-group" id="dockGo"></span>
         </div>
       </div>
     </div>
@@ -179,12 +178,11 @@
     </div>
     <div class="vw-strip" id="vwStrip" role="tablist" aria-label="เลือกหน้า"></div>
     <div class="vw-bar" id="vwBar">
-      <button class="chip-btn" data-vw="edit"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg>แต่งภาพ</button>
-      <button class="chip-btn" data-vw="rot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg>หมุน</button>
-      <button class="chip-btn" data-vw="wm"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>ลายน้ำ</button>
-      <button class="chip-btn" data-vw="sign"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg>ลายเซ็น</button>
-      <button class="chip-btn" data-vw="redactPick"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg>ปกปิด</button>
-      <button class="chip-btn" data-vw="export"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg>ส่งออก</button>
+      <div class="vw-edit">
+        <button class="chip-btn" data-vw="edit"><svg class="ic" viewBox="0 0 24 24"><use href="#i-crop"/></svg> แต่งภาพ</button>
+        <button class="chip-btn" data-vw="rot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-rotate"/></svg> หมุน</button>
+      </div>
+      <div class="vw-go" id="vwGo" aria-label="ทำต่อกับหน้านี้"></div>
     </div>
   </section>
 
