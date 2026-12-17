@@ -169,7 +169,7 @@ function wireStage(){
     if (!b || b.disabled) return;
     const id = App.vw, k = b.dataset.vw;
     if (!App.pages.some(p => p.id === id)) return;
-    if (k === 'edit'){ App.retTo = null; openScan(id); }
+    if (k === 'edit'){ App.retTo = null; openScan(id); App.scanBack = id; }   // แต่งเสร็จ/ย้อน กลับมาตัวดูหน้าเดิม
     else if (k === 'rot'){ await withOnly(id, rotateSelected); renderViewer(); }
     else if (k === 'del'){
       const i = App.pages.findIndex(p => p.id === id);

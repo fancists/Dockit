@@ -571,4 +571,7 @@ input[type=range]{height:32px;margin:0}
 .btn.quiet-link{background:none;border:0;color:var(--accent-text);font-size:13.5px;font-weight:700;padding:10px;min-height:44px}
 
 /* แท็บหลัก (คลัง/ไฟล์ที่สร้าง) ไม่มีลูกศรย้อน — มีแถบแท็บล่างอยู่แล้ว · คลังในโหมด "เลือกไฟล์ไปใช้" ยังมีลูกศร เพราะเป็นทางผ่านจากเครื่องมือ */
+#view-library.picking .lib-seg,#view-library.picking .foot,#view-library.picking [data-lact="del"]{display:none}
+.lib-seg{padding:0 20px 12px}
+.lib-seg button{flex:1;min-height:44px}
 #view-history .flow-head .back,#view-library:not(.picking) .flow-head .back{display:none}

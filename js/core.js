@@ -70,7 +70,7 @@ function showView(v){
   const el = $('view-' + v);
   if (el) el.classList.add('active');
   document.body.classList.toggle('flow', FLOW_VIEWS.has(v));
-  const tabV = v === 'libFolder' ? 'library' : v;      // เปิดโฟลเดอร์ในคลัง = ยังอยู่ tab คลัง
+  const tabV = (v === 'libFolder' || v === 'history') ? 'library' : v;      // เปิดโฟลเดอร์ในคลัง = ยังอยู่ tab คลัง
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === tabV));
   if (v === 'sign' && typeof Sig !== 'undefined' && Sig.fit) Sig.fit();
   if (v === 'wm' && typeof wmDraw === 'function') wmDraw();

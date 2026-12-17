@@ -614,6 +614,10 @@
       <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
       <h2 id="libTitle">คลัง</h2>
     </div>
+    <div class="seg lib-seg" role="tablist" aria-label="คลัง">
+      <button type="button" role="tab" data-sw="library" class="on" aria-selected="true">ที่เก็บไว้</button>
+      <button type="button" role="tab" data-sw="history" aria-selected="false">ที่สร้างแล้ว</button>
+    </div>
     <div class="scroll">
       <p class="hint" id="libSummary" style="margin-top:0"></p>
       <div class="list" id="libFolders"></div>
@@ -654,7 +658,11 @@
   <section class="view" id="view-history">
     <div class="flow-head">
       <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
-      <h2>ไฟล์ที่สร้าง</h2>
+      <h2>คลัง</h2>
+    </div>
+    <div class="seg lib-seg" role="tablist" aria-label="คลัง">
+      <button type="button" role="tab" data-sw="library" aria-selected="false">ที่เก็บไว้</button>
+      <button type="button" role="tab" data-sw="history" class="on" aria-selected="true">ที่สร้างแล้ว</button>
     </div>
     <div class="scroll">
       <p class="hint" id="histSummary" style="margin-top:0"></p>
@@ -693,7 +701,6 @@
   <button data-v="home" class="on"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></span>หน้าแรก</button>
   <button data-v="pages"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg><span class="tab-badge" id="tabCount" hidden></span></span>เอกสาร</button>
   <button data-v="library"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-files"/></svg></span>คลัง</button>
-  <button data-v="history"><span class="tab-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg></span>ไฟล์ที่สร้าง</button>
 </nav>
 
 <!-- ขั้น "เลือกไฟล์" — ขึ้นทับเมื่อเปิดเครื่องมือที่ต้องมีหน้าเอกสารก่อน -->

@@ -39,6 +39,11 @@ let _openScanAfterImport = false;
 
 async function boot(){
   /* ---------- navigation ---------- */
+  // สลับ ที่เก็บไว้ / ที่สร้างแล้ว ในแท็บคลัง
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-sw]');
+    if (s && s.closest('.lib-seg')){ exitLibPick(); showView(s.dataset.sw); }
+  });
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -53,8 +58,11 @@ async function boot(){
       // เครื่องมือที่เปิดจากตัวดู/แถบล่างของเอกสาร ย้อนกลับไปที่เดิม ไม่ใช่หน้าแรก
       let to = (b.dataset.back === 'home' && App.retTo) ? App.retTo : b.dataset.back;
       if (App.view === 'library' && Lib.pick){ to = Lib.pickFrom || to; exitLibPick(); }   // เลือกจากคลังแล้วถอย = กลับเครื่องมือเดิม ไม่ใช่หน้าแรก
+      if (App.view === 'scan' && App.scanBack && App.pages.some(p => p.id === App.scanBack)){ to = 'viewer'; App.vw = App.scanBack; }
+      App.scanBack = null;
       App.retTo = null;
       showView(to);
+      if (to === 'viewer') setTimeout(renderViewer, 0);
     });
   });
   $('placeBack').onclick = placeCancel;
@@ -261,7 +269,9 @@ async function boot(){
       console.error(e); toast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', 3500);
       return;
     } finally { busy(false); }
-    renderGrid(); showView('pages');
+    renderGrid();
+    if (App.scanBack && App.pages.some(p => p.id === App.scanBack)){ const id = App.scanBack; App.scanBack = null; openViewer(id); return; }   // มาจากตัวดู = กลับตัวดู
+    showView('pages');
     offerNextStep('บันทึกหน้านี้แล้ว', 'ทำอะไรต่อดี?', null,
       '<button class="btn primary" data-ns-action="scanMore">ถ่าย/เลือกเอกสารเพิ่ม</button>');
   };

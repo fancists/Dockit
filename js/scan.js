@@ -310,6 +310,7 @@ function commitCrop(){
 async function openScan(id){
   const p = App.pages.find(x => x.id === id);
   if (!p || p.kind !== 'img') return;
+  App.scanBack = null;                     // ตัวดูตั้งใหม่หลังเรียก (ดู stage.js) กันค้างจากรอบก่อน
   Scan.p = p; Scan.cropOn = false;
   Scan.corners = p.img.crop ? p.img.crop.map(c => c.slice()) : null;
   App.scanId = id;
