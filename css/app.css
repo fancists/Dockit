@@ -569,3 +569,6 @@ input[type=range]{height:32px;margin:0}
 #needFiles:not(.more) .nf-more{display:none!important}
 #needFiles.more #nfMoreBtn{display:none}
 .btn.quiet-link{background:none;border:0;color:var(--accent-text);font-size:13.5px;font-weight:700;padding:10px;min-height:44px}
+
+/* แท็บหลัก (คลัง/ไฟล์ที่สร้าง) ไม่มีลูกศรย้อน — มีแถบแท็บล่างอยู่แล้ว · คลังในโหมด "เลือกไฟล์ไปใช้" ยังมีลูกศร เพราะเป็นทางผ่านจากเครื่องมือ */
+#view-history .flow-head .back,#view-library:not(.picking) .flow-head .back{display:none}

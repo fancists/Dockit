@@ -247,7 +247,7 @@ function wireHistory(){
     }
   });
   $('btnHistClearAll').addEventListener('click', async () => {
-    if (!await askConfirm({ title: 'ลบไฟล์ที่เคยสร้างทั้งหมด?', body: 'ลบแล้วกู้คืนไม่ได้', ok: 'ลบทั้งหมด', danger: true })) return;
+    if (!await askConfirm({ title: 'ลบไฟล์ที่สร้างทั้งหมด?', body: 'ลบแล้วกู้คืนไม่ได้', ok: 'ลบทั้งหมด', danger: true })) return;
     await historyClear();
     renderHistory();
   });

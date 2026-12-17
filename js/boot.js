@@ -51,7 +51,8 @@ async function boot(){
     if (b.id === 'rdBack') return;             // ปุ่มนี้ถามก่อนทิ้งกล่องที่วาด (ดู redactBack)
     b.addEventListener('click', () => {
       // เครื่องมือที่เปิดจากตัวดู/แถบล่างของเอกสาร ย้อนกลับไปที่เดิม ไม่ใช่หน้าแรก
-      const to = (b.dataset.back === 'home' && App.retTo) ? App.retTo : b.dataset.back;
+      let to = (b.dataset.back === 'home' && App.retTo) ? App.retTo : b.dataset.back;
+      if (App.view === 'library' && Lib.pick){ to = Lib.pickFrom || to; exitLibPick(); }   // เลือกจากคลังแล้วถอย = กลับเครื่องมือเดิม ไม่ใช่หน้าแรก
       App.retTo = null;
       showView(to);
     });
@@ -82,7 +83,7 @@ async function boot(){
     else if (k === 'combine'){
       _openScanAfterImport = false;
       $('nfTitle').textContent = 'รวมไฟล์ PDF';
-      $('nfWhat').textContent = 'เลือกไฟล์ที่จะรวม — จากเครื่องหรือจากไฟล์ที่เคยสร้างก็ได้';
+      $('nfWhat').textContent = 'เลือกไฟล์ที่จะรวม — จากเครื่องหรือจากไฟล์ที่สร้างก็ได้';
       $('needFiles').querySelector('[data-nf="pdf"]').style.display = '';
       $('needFiles').querySelector('[data-nf="hist"]').style.display = '';
       $('needFiles').querySelector('[data-nf="lib"]').style.display = '';

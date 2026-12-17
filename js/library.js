@@ -151,10 +151,11 @@ async function renderLib(){
       '<div class="badge" style="background:var(--t-amber)"><svg class="ic" viewBox="0 0 24 24"><use href="#i-files"/></svg></div>' +
       '<div class="meta"><div class="nm">' + escHtml(f.name) + '</div>' +
       '<div class="sz">' + (c.by[f.id] || 0) + ' ไฟล์</div></div>' +
-      '<button class="chip-btn round" data-lact="ren" title="เปลี่ยนชื่อ"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pen"/></svg></button>' +
+      '<button class="chip-btn round" data-lact="ren" title="เปลี่ยนชื่อ"><svg class="ic" viewBox="0 0 24 24"><use href="#i-edit"/></svg></button>' +
       '<button class="chip-btn round danger" data-lact="del" title="ลบโฟลเดอร์"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg></button>' +
     '</div>').join('');
-  $('libTitle').textContent = Lib.pick ? (Lib.pickLabel || 'เลือกจากคลัง') : 'คลังของฉัน';
+  $('view-library').classList.toggle('picking', !!Lib.pick);
+  $('libTitle').textContent = Lib.pick ? (Lib.pickLabel || 'เลือกจากคลัง') : 'คลัง';
 }
 
 async function openLibFolder(id, name){
@@ -193,7 +194,7 @@ async function libImport(files){
 
 /* เปิดคลังในโหมด "เลือกไฟล์" — onPick(File) จะถูกเรียกเมื่อผู้ใช้แตะไฟล์ */
 function openLibPicker(label, onPick){
-  Lib.pick = onPick; Lib.pickLabel = label;
+  Lib.pick = onPick; Lib.pickLabel = label; Lib.pickFrom = App.view;   // ปุ่มย้อนกลับในโหมดเลือก กลับไปเครื่องมือที่มา
   showView('library');
 }
 function exitLibPick(){ Lib.pick = null; Lib.pickLabel = ''; }

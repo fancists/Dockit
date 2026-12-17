@@ -18,6 +18,7 @@
   <g id="i-doc"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v5h5"/><path d="M8 13.5h8M8 17h5"/></g>
   <g id="i-combine"><path d="M4 8h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/></g>
   <g id="i-drop"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></g>
+  <g id="i-edit"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/></g>
   <g id="i-pen"><path d="M3 20c3-8 4-8 6.5 0s5-13 8-6 1.5 6 3.5 6"/><path d="m17 5 2-2 2 2-2 2z"/></g>
   <g id="i-photo"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><path d="M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></g>
   <g id="i-files"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6z"/></g>
@@ -611,7 +612,7 @@
   <section class="view" id="view-library">
     <div class="flow-head">
       <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
-      <h2 id="libTitle">คลังของฉัน</h2>
+      <h2 id="libTitle">คลัง</h2>
     </div>
     <div class="scroll">
       <p class="hint" id="libSummary" style="margin-top:0"></p>
@@ -653,13 +654,13 @@
   <section class="view" id="view-history">
     <div class="flow-head">
       <button class="back" aria-label="ย้อนกลับ" data-back="home"><svg class="ic" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
-      <h2>ไฟล์ที่เคยสร้าง</h2>
+      <h2>ไฟล์ที่สร้าง</h2>
     </div>
     <div class="scroll">
       <p class="hint" id="histSummary" style="margin-top:0"></p>
       <div class="list" id="histList"></div>
       <div class="empty" id="histEmpty" style="display:none">
-        <div class="empty-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-files"/></svg></div>
+        <div class="empty-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg></div>
         <p class="empty-t">ยังไม่มีไฟล์ในประวัติ</p>
         <p class="empty-s">ทุกครั้งที่สร้างไฟล์เสร็จ จะถูกเก็บไว้ที่นี่ให้โหลดซ้ำได้ (เก็บล่าสุด 30 ไฟล์)</p>
       </div>
@@ -705,10 +706,10 @@
       <button class="btn primary" data-nf="cam">ถ่ายรูปเอกสาร</button>
       <button class="btn ghost" data-nf="img">เลือกรูปในเครื่อง</button>
       <!-- แหล่งอื่น พับไว้ — ทางหลักมีแค่ ถ่ายรูป / เลือกรูปในเครื่อง · แตะ "แหล่งอื่น…" แล้วค่อยเห็น PDF / คลัง / ไฟล์ที่เคยสร้าง -->
-      <button class="btn quiet-link" id="nfMoreBtn" type="button" aria-expanded="false">แหล่งอื่น… (PDF · คลัง · ไฟล์ที่เคยสร้าง)</button>
+      <button class="btn quiet-link" id="nfMoreBtn" type="button" aria-expanded="false">แหล่งอื่น… (PDF · คลัง · ไฟล์ที่สร้าง)</button>
       <button class="btn ghost nf-more" data-nf="pdf">เปิดไฟล์ PDF</button>
-      <button class="btn ghost nf-more" data-nf="lib">เลือกจากคลังของฉัน</button>
-      <button class="btn ghost nf-more" data-nf="hist">เลือกจากไฟล์ที่เคยสร้าง</button>
+      <button class="btn ghost nf-more" data-nf="lib">เลือกจากคลัง</button>
+      <button class="btn ghost nf-more" data-nf="hist">เลือกจากไฟล์ที่สร้าง</button>
       <button class="btn ghost" data-nf="close">ยกเลิก</button>
     </div>
   </div>
@@ -731,7 +732,7 @@
 <!-- เลือกไฟล์จากประวัติมาเพิ่มเป็นหน้าเอกสาร (ใช้ตอน "รวมไฟล์ PDF" หรือเปิดไฟล์อื่นที่เคยสร้าง) -->
 <div id="histPicker" role="dialog" aria-modal="true" aria-labelledby="hpTitle">
   <div class="nf-card">
-    <div class="nf-t" id="hpTitle">เลือกจากไฟล์ที่เคยสร้าง</div>
+    <div class="nf-t" id="hpTitle">เลือกจากไฟล์ที่สร้าง</div>
     <div class="nf-s">เลือกได้หลายไฟล์ — จะถูกเพิ่มเป็นหน้าเอกสารต่อท้ายของเดิม</div>
     <div class="list" id="histPickList" style="max-height:44vh;overflow:auto;margin-bottom:14px;text-align:left"></div>
     <div class="nf-btns">
