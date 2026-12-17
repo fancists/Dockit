@@ -704,9 +704,11 @@
     <div class="nf-btns">
       <button class="btn primary" data-nf="cam">ถ่ายรูปเอกสาร</button>
       <button class="btn ghost" data-nf="img">เลือกรูปในเครื่อง</button>
-      <button class="btn ghost" data-nf="pdf">เปิดไฟล์ PDF</button>
-      <button class="btn ghost" data-nf="lib">เลือกจากคลังของฉัน</button>
-      <button class="btn ghost" data-nf="hist">เลือกจากไฟล์ที่เคยสร้าง</button>
+      <!-- แหล่งอื่น พับไว้ — ทางหลักมีแค่ ถ่ายรูป / เลือกรูปในเครื่อง · แตะ "แหล่งอื่น…" แล้วค่อยเห็น PDF / คลัง / ไฟล์ที่เคยสร้าง -->
+      <button class="btn quiet-link" id="nfMoreBtn" type="button" aria-expanded="false">แหล่งอื่น… (PDF · คลัง · ไฟล์ที่เคยสร้าง)</button>
+      <button class="btn ghost nf-more" data-nf="pdf">เปิดไฟล์ PDF</button>
+      <button class="btn ghost nf-more" data-nf="lib">เลือกจากคลังของฉัน</button>
+      <button class="btn ghost nf-more" data-nf="hist">เลือกจากไฟล์ที่เคยสร้าง</button>
       <button class="btn ghost" data-nf="close">ยกเลิก</button>
     </div>
   </div>

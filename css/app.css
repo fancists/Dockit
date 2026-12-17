@@ -564,3 +564,8 @@ input[type=range]{height:32px;margin:0}
 .scope-panel{margin:-4px 0 12px}
 .scope-panel[hidden]{display:none}
 .scope-panel .sec{margin-top:4px}
+
+/* แผ่นเลือกไฟล์: แหล่งอื่นพับไว้ (inline display ของโค้ดเดิมยังใช้ซ่อนบางปุ่มตามบริบทได้) */
+#needFiles:not(.more) .nf-more{display:none!important}
+#needFiles.more #nfMoreBtn{display:none}
+.btn.quiet-link{background:none;border:0;color:var(--accent-text);font-size:13.5px;font-weight:700;padding:10px;min-height:44px}

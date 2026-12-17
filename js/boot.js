@@ -86,9 +86,9 @@ async function boot(){
       $('needFiles').querySelector('[data-nf="pdf"]').style.display = '';
       $('needFiles').querySelector('[data-nf="hist"]').style.display = '';
       $('needFiles').querySelector('[data-nf="lib"]').style.display = '';
-      $('needFiles').classList.add('on');
+      $('needFiles').classList.add('more', 'on');       // รวม PDF: PDF คือจุดประสงค์ ไม่พับ
     }
-    else if (k === 'redact'){ showView('redactPick'); }
+    else if (TOOLS[k]){ openToolFromHome(k); }       // เครื่องมือ 4 ตัว: เริ่มใหม่ ไม่เอาการเลือกเก่ามา
     else showView(k);
   });
   $('needFiles').addEventListener('click', e => {

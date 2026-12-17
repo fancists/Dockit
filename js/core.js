@@ -136,10 +136,10 @@ function renderHome(){
    key = ค่า data-tool บนหน้าแรก · view = id ของหน้าจอ (view-xxx) · seg = ปุ่มสลับ "ทุกหน้า/เฉพาะที่เลือก"
    verb = ข้อความปุ่มหลัก (ฟังก์ชัน เพราะลายน้ำเปลี่ยนตามโหมด) */
 const TOOLS = {
-  wm:     { label: 'ลายน้ำ',      icon: 'drop',   view: 'wm',         seg: 'wmScopeSeg',  btn: 'btnWmApply',  verb: () => (typeof WM !== 'undefined' && WM.kind === 'stamp') ? 'ใส่ตราคร่อมสำเนา' : 'ใส่ลายน้ำ' },
-  sign:   { label: 'ลายเซ็น',     icon: 'pen',    view: 'sign',       seg: 'sigScopeSeg', btn: 'btnSigPlace', verb: () => 'วางลายเซ็น' },
-  redact: { label: 'ปกปิดข้อมูล', icon: 'eyeoff', view: 'redactPick', seg: 'rdScopeSeg',  btn: 'btnRdStart',  verb: () => 'เริ่มปกปิด' },
-  export: { label: 'ส่งออก PDF',  icon: 'down',   view: 'export',     seg: 'exScopeSeg',  btn: 'btnExport',   verb: () => 'สร้าง PDF' }
+  wm:     { scope0: 'all', label: 'ลายน้ำ',      icon: 'drop',   view: 'wm',         seg: 'wmScopeSeg',  btn: 'btnWmApply',  verb: () => (typeof WM !== 'undefined' && WM.kind === 'stamp') ? 'ใส่ตราคร่อมสำเนา' : 'ใส่ลายน้ำ' },
+  sign:   { scope0: 'sel', label: 'ลายเซ็น',     icon: 'pen',    view: 'sign',       seg: 'sigScopeSeg', btn: 'btnSigPlace', verb: () => 'วางลายเซ็น' },
+  redact: { scope0: 'sel', label: 'ปกปิดข้อมูล', icon: 'eyeoff', view: 'redactPick', seg: 'rdScopeSeg',  btn: 'btnRdStart',  verb: () => 'เริ่มปกปิด' },
+  export: { scope0: 'all', label: 'ส่งออก PDF',  icon: 'down',   view: 'export',     seg: 'exScopeSeg',  btn: 'btnExport',   verb: () => 'สร้าง PDF' }
 };
 const TOOL_BY_VIEW = {};
 Object.values(TOOLS).forEach(t => { TOOL_BY_VIEW[t.view] = t; });

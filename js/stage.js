@@ -120,6 +120,7 @@ function goTool(v, ids){
 
 function wireStage(){
   ['redactPick', 'export'].forEach(mountPreview);
+  wireNeedFilesMore();
   renderToolChips();
   mountScopeRows();
   updateScopeUI();
@@ -260,4 +261,22 @@ function updateScopeUI(){
   document.querySelectorAll('#exNoFmt button').forEach(b => {
     b.textContent = b.dataset.fmt === 'full' ? 'หน้า 1 จาก ' + n : '1 / ' + n;
   });
+}
+
+/* เปิดเครื่องมือจากไทล์หน้าแรก = เริ่มใหม่: ไม่เอาการเลือก/ขอบเขตที่ค้างจากครั้งก่อนมาใช้
+   (เดิมใช้ลายน้ำจากตัวดูแล้ว กลับมากดจากหน้าแรก ยังโชว์ "ใช้กับ 1 หน้าที่เลือก" หน้าเดิม)
+   ขอบเขตตั้งต้นเหมือนค่าเริ่มต้นเดิมของแต่ละเครื่องมือ (TOOLS.scope0) */
+function openToolFromHome(key){
+  const t = TOOLS[key];
+  App.sel = new Set(); App.focus = null; App.retTo = null;
+  selectSeg(t.seg, t.scope0);
+  showView(t.view);
+}
+/* แผ่นเลือกไฟล์: "แหล่งอื่น…" กางแล้วพับกลับทุกครั้งที่แผ่นปิด */
+function wireNeedFilesMore(){
+  const nf = $('needFiles'), btn = $('nfMoreBtn');
+  btn.onclick = () => { nf.classList.add('more'); btn.setAttribute('aria-expanded', 'true'); };
+  new MutationObserver(() => {
+    if (!nf.classList.contains('on') && nf.classList.contains('more')){ nf.classList.remove('more'); btn.setAttribute('aria-expanded', 'false'); }   // เช็ก more ก่อน ไม่งั้น remove วนเรียก observer ไม่จบ
+  }).observe(nf, { attributes: true, attributeFilter: ['class'] });
 }
